@@ -211,7 +211,7 @@ document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{S.type=b.data
   box.addEventListener('keydown',e=>{ const u={ArrowDown:1,ArrowUp:-1,ArrowRight:sg(),ArrowLeft:-sg()}[e.key]; if(!u||!e.target.closest('.hd')) return; e.preventDefault(); pull(Math.round(S.h*ratio()+u*sg())); }); })($('stage'));
 let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.phase!=='run')draw()},80)});
 /* films */
-const FILMS=[['槓桿為什麼能省力？','https://youtu.be/c28Qle39ab4'],['省力，為什麼不能又省時？','https://youtu.be/Zide3sdass0'],['拉大圓還是小圓？輪軸省力或省時','https://youtu.be/Y1tM-1X0KK8']];
+const FILMS=[['槓桿為什麼能省力？','https://youtu.be/c28Qle39ab4'],['省力，為什麼不能又省時？','https://youtu.be/Zide3sdass0'],['拉大圓還是小圓？輪軸省力或省時','https://youtu.be/Y1tM-1X0KK8'],['定滑輪、動滑輪，哪一個省力？','https://youtu.be/CNpeUCNA71M']];
 $('links').innerHTML=FILMS.map(([t,u])=>`<a href="${u}">${t}</a>`).join('　');
 const H0=location.hash.slice(1); if(NAME[H0]) S.type=H0; addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAME[h]&&h!==S.type){S.type=h;rest()}});
 drawLog(); draw();
