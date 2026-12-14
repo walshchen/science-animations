@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑輪實驗室：定滑輪還是動滑輪？</title>
+<meta name="description" content="拖動手來拉繩子，切換定滑輪、動滑輪和滑輪組，馬上算出施力、手拉的距離、功和時間，再看支點和力臂在哪裡。國中理化 簡單機械 互動動畫。">
+<meta property="og:title" content="滑輪實驗室：定滑輪還是動滑輪？">
+<meta property="og:description" content="拉一拉繩子，看施力、距離和時間怎麼變，再找出支點在哪裡。">
+<style>
+:root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--eff:#7BD389;--load:#6FC3FF;--work:#C9A8FF;--acc:#FF7A1A;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.35;margin:0 0 10px}
+p{margin:0 0 10px;max-width:62ch}
+.lead{color:var(--note)}
+button{font:inherit;font-weight:700;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--fg)}
+button:focus-visible,input:focus-visible,.hd:focus-visible,.spot:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:0 0 14px}
+.tabs button{border-radius:8px 8px 0 0;border-bottom:0;font-size:18px;flex:0 1 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.row>span{color:var(--note)}
+.main{background:var(--acc);border-color:var(--acc);color:#121212;font-size:19px;padding:10px 26px}
+.stage{border:2px solid var(--line);border-radius:10px;background:#151514;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.stage svg{display:block;width:100%}
+svg text{font-family:inherit;font-weight:700}
+.stage text{paint-order:stroke;stroke:#151514;stroke-width:.3em;stroke-linejoin:round}
+#tstage{max-width:860px}
+.hd{cursor:grab;touch-action:none}
+.hd:active{cursor:grabbing}
+.spot{cursor:pointer}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin:14px 0}
+.ctl label{display:block;font-weight:700}
+.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--fg)}
+.e{color:var(--eff)}.r{color:var(--load)}.w{color:var(--work)}
+.verdict{font-size:clamp(19px,3vw,25px);font-weight:700;line-height:1.4;margin:14px 0 4px;min-height:1.4em}
+.calc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.eq{font-size:clamp(17px,2.4vw,21px);font-weight:700;line-height:1.75;font-variant-numeric:tabular-nums}
+.eq div{display:block}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--note)}dd{margin:0;font-weight:700;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.box{background:var(--panel);border-radius:10px;padding:16px;min-width:0}
+.box svg{display:block;width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--note);font-size:15px}
+.no{color:var(--note)}
+#score{font-size:19px;font-weight:700;margin-top:12px}
+#ask{font-size:clamp(19px,3vw,24px);font-weight:700;margin:4px 0 2px}
+#hint{color:var(--note);min-height:1.65em;margin:0 0 10px}
+footer{color:var(--note);margin-top:28px;font-size:15px}
+a{color:var(--fg)}
+@media(max-width:760px){.two,.calc,.ctl{grid-template-columns:1fr}th,td{padding:7px 6px}.tabs button{font-size:16px;padding:8px 10px}}
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.side{min-width:0}
+@media(max-width:760px){.play{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>滑輪實驗室</h1>
+<p class="lead">拖動手，把繩子拉一拉；或按「拉繩子」，箱子會上升 10 公分，手每秒移動 10 公分。黃色是剛變長的那一段繩子。</p>
+<div class="row" role="group" aria-label="選一種裝置"><button data-type="fx">定滑輪</button><button data-type="mv">動滑輪</button><button data-type="cb">滑輪組（一定一動）</button></div>
+<div class="play">
+  <div id="stage" class="stage"></div>
+  <div class="side">
+    <div class="row" style="margin-top:0" role="group" aria-label="圖上要看什麼"><span>圖上看：</span><button data-view="f">力</button><button data-view="a">支點和力臂</button></div>
+    <div id="verdict" class="verdict" aria-live="polite"></div>
+    <div class="row"><button id="go" class="main">拉繩子</button><button id="reset">回到開始</button></div>
+    <div class="ctl" style="grid-template-columns:1fr">
+      <label><span class="r">箱子的重量</span><output id="oN"></output><input id="iN" type="range" min="10" max="100" step="10"></label>
+      <label><span class="r">動滑輪的重量</span><output id="oP"></output><input id="iP" type="range" min="0" max="20" step="2"><small id="sP"></small></label>
+    </div>
+    <section class="box"><h2 id="lt"></h2><div id="lever"></div></section>
+  </div>
+</div>
+<div class="calc">
+  <section class="box"><h2>計算施力</h2><div class="eq" id="eq"></div></section>
+  <section class="box"><h2>箱子上升 10 公分的結果</h2><dl id="res"></dl></section>
+</div>
+<div class="two">
+  <section class="box"><h2>手作的功：力 × 距離 ＝ 面積</h2><div id="work"></div></section>
+  <section class="box"><h2>手要花多少時間？</h2><div id="time"></div></section>
+</div>
+<section class="box">
+  <h2>挑戰：找得到又省力、又省時的滑輪嗎？</h2>
+  <p>和「不用滑輪，直接抬」比，每次手都一樣快，每秒 10 公分。每按一次「拉繩子」，就多一列紀錄。</p>
+  <div class="scroll"><table><thead><tr><th>裝置</th><th>箱子</th><th>動滑輪</th><th>施力</th><th>手拉的距離</th><th>功</th><th>時間</th><th>省力？</th><th>省時？</th></tr></thead><tbody id="log"></tbody></table></div>
+  <div id="score" aria-live="polite"></div>
+</section>
+<footer>
+  <p>理想化數據：慢慢拉，不計摩擦與繩子重量，手以固定的快慢移動，繩子不打滑。滑輪的半徑都畫成一樣大。真實的滑輪有摩擦，手作的功會再多一些。</p>
+  <p id="links"></p>
+  <p><a href="../lever/">槓桿實驗室</a>　<a href="../wheel-axle/">輪軸實驗室</a>　<a href="../">其他互動動畫</a></p>
+  <p>Walsh 老師 製作</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), LIFT=10, V=10, RAD=Math.PI/180;
+const C={e:'#7BD389',r:'#6FC3FF',w:'#C9A8FF',fg:'#F2F0EA',n:'#C9C5BB',l:'#45433e',a:'#FF7A1A',b:'#2A2927',bg:'#151514'};
+const r1=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
+const tm=v=>v<.995&&Math.abs(v*10-Math.round(v*10))>1e-9?(Math.abs(v*100-Math.round(v*100))<1e-9?'':'約 ')+v.toFixed(2):about(v);
+const about=v=>Math.abs(v*10-Math.round(v*10))<1e-9?r1(v):'約 '+r1(v);
+const f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tx=(x,y,s,col,fs,anc)=>`<text x="${f1(x)}" y="${f1(y)}" fill="${col||C.fg}" font-size="${fs||16}" text-anchor="${anc||'middle'}">${s}</text>`;
+const li=(x1,y1,x2,y2,col,w,ex)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w||3}" ${ex||''}/>`;
+const pa=(d,col,w,fill,ex)=>`<path d="${d}" stroke="${col||C.fg}" stroke-width="${w||4}" fill="${fill||'none'}" stroke-linecap="round" stroke-linejoin="round" ${ex||''}/>`;
+const ci=(x,y,r,col,w,fill,ex)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" stroke="${col||C.fg}" stroke-width="${w===undefined?4:w}" fill="${fill||'none'}" ${ex||''}/>`;
+const rc=(x,y,w,h,col,sw,fill,rx)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx||0}" stroke="${col}" stroke-width="${sw}" fill="${fill||'none'}"/>`;
+const DS='stroke-dasharray="6 6"';
+// solid arrow (x1,y1) -> (x2,y2)
+const arrow=(x1,y1,x2,y2,col,w)=>{w=w||7;const L=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/L,s=(y2-y1)/L,h=Math.min(w*2.6,L*.6),p=(u,v)=>`${f1(x1+u*c-v*s)},${f1(y1+u*s+v*c)}`;return `<path d="M${p(0,-w/2)} L${p(L-h,-w/2)} L${p(L-h,-w*1.6)} L${p(L,0)} L${p(L-h,w*1.6)} L${p(L-h,w/2)} L${p(0,w/2)}Z" fill="${col}"/>`};
+const fist=(x,y,k,rot)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${rot||0}) scale(${k||.8})"><path d="M-30,-100 L-24,-28 H26 L34,-100Z" fill="${C.bg}"/>${pa('M-30,-100 L-24,-30 M34,-100 L26,-30',C.fg,5)}${pa('M-34,-20 Q-36,-36 -20,-36 H22 Q40,-36 40,-18 V14 Q40,30 26,30 H-20 Q-36,30 -36,14Z',C.fg,5,C.bg)}${pa('M40,-12 H8 M41,2 H6 M39,16 H8',C.fg,4)}</g>`;
+
+
+/* ================= the pulley. One rope = straight pieces and arcs; its marks are measured from the tied end (or the box), so they never slip ================= */
+const SP=16, RB='#B3A88F', RD='#4A443A', GE='#E2BE4B', RW=13;
+const segL=(x1,y1,x2,y2)=>{const L=Math.hypot(x2-x1,y2-y1)||.001,tx=(x2-x1)/L,ty=(y2-y1)/L;return{L,at:s=>[x1+tx*s,y1+ty*s,tx,ty],d:`L${f1(x2)},${f1(y2)}`,p:[x1,y1]}};
+const segA=(cx,cy,r,a0,a1)=>{const g=a1>a0?1:-1,q=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];return{L:Math.abs(a1-a0)*RAD*r,at:s=>{const a=a0*RAD+g*s/r;return[...q(a),-g*Math.sin(a),g*Math.cos(a)]},d:`A${f1(r)},${f1(r)} 0 0 ${g>0?1:0} ${q(a1*RAD).map(f1)}`,p:q(a0*RAD)}};
+const rope=(segs,yl)=>{const h=RW/2-1;let m='',s0=0,n=SP/2;for(const q of segs){for(;n<s0+q.L;n+=SP){const[x,y,a,b]=q.at(n-s0);m+=`M${f1(x-b*h-a*2.5)},${f1(y+a*h-b*2.5)}L${f1(x+b*h+a*2.5)},${f1(y-a*h+b*2.5)}`}s0+=q.L}
+  const d=`M${segs[0].p.map(f1)} `+segs.map(q=>q.d).join(' '), b='style="stroke-linecap:butt"';return pa(d,RB,RW,'none',b)+(yl&&Math.abs(yl[2]-yl[1])>1?li(yl[0],yl[1],yl[0],yl[2],GE,RW):'')+pa(m,RD,2.8)};
+const tail=(x,y,k)=>{const d=`M${f1(x+15*k)},${f1(y+12*k)} q${f1(26*k)},${f1(6*k)} ${f1(24*k)},${f1(46*k)} q${f1(-3*k)},${f1(18*k)} ${f1(4*k)},${f1(30*k)}`;return pa(d,RB,8*k+1)+pa(d,RD,8*k-1,'none','stroke-dasharray="2.6 10" style="stroke-linecap:butt"')};
+const S={type:'mv',view:'f',N:40,P:0,phase:'rest',h:0,el:0}, log=[]; let raf=0, geo;
+const LN=()=>S.type!=='fx'&&S.P?'總重量':'抗力', NAME={fx:'定滑輪',mv:'動滑輪',cb:'滑輪組'}, mov=()=>S.type!=='fx', W0=()=>S.N+(mov()?S.P:0), F=()=>mov()?W0()/2:S.N, ratio=()=>mov()?2:1, path=()=>LIFT*ratio(), work=()=>W0()*LIFT/100, time=()=>path()/V, T0=LIFT/V;
+const VW=560, VH=600, TOP=40;
+const G={fx:{x:250,y:180,R:88,k:8.8,hy:336,by:416,bw:92,bh:70}, mv:{x:250,y:356,R:88,k:8.8,hy:252,bo:134,bw:92,bh:70}, cb:{x:176,y:410,R:62,k:6.2,fy:160,hy:290,bo:102,bw:80,bh:58}};
+const ceil=(x,y,w)=>{let s=li(x-w/2,y,x+w/2,y,C.fg,5);for(let a=x-w/2+12;a<x+w/2-6;a+=24)s+=li(a,y-4,a+14,y-18,C.n,3);return s};
+const disc=(x,y,R,a)=>ci(x,y,R,C.fg,5,C.b)+ci(x,y,R*.55,C.l,3)+[-62,118].map((q,i)=>{const b=(q+a)*RAD;return li(x+14*Math.cos(b),y+14*Math.sin(b),x+(R-7)*Math.cos(b),y+(R-7)*Math.sin(b),i?'#8E8B83':C.n,5)}).join('');
+const hub=(x,y)=>ci(x,y,10,C.fg,4,C.bg), brk=(x,y0,y1)=>rc(x-12,y0,24,y1-y0,C.fg,4,'#3C3B38',7);
+const keepFocus=(box,html)=>{const a=document.activeElement,k=a&&a.dataset&&box.contains(a)?a.dataset.h:null;box.innerHTML=html;if(k){const q=box.querySelector(`[data-h="${k}"]`);if(q)q.focus({preventScroll:true})}};
+function drawStage(){
+  const small=$('stage').clientWidth<470, fs=small?27:20, g=G[S.type], {x,R,k}=g, d=S.h*k, t=S.type, fa=S.view==='f', at=S.phase==='rest', kk=Math.min(2.4,96/Math.max(W0(),F()));
+  const rul=(X,y0,y1,col)=>Math.abs(y1-y0)<2?'':li(X,y0,X,y1,col,5)+li(X-7,y0,X+7,y0,col,3)+li(X-7,y1,X+7,y1,col,3);
+  const box=(X,y)=>rc(X-g.bw/2,y,g.bw,g.bh,C.fg,4,C.b,3)+li(X-g.bw/2,y+g.bh*.3,X+g.bw/2,y+g.bh*.3,C.fg,2);
+  const T=(X,y,s,col,an)=>tx(X,y,s,col,fs,an||'start'), cm=v=>r1(v)+' cm'; let s='', hx, hy, boxY;
+  if(t==='fx'){
+    const y=g.y; hx=x+R; hy=g.hy+d; boxY=g.by-d;
+    s+=ceil(x,TOP,210)+disc(x,y,R,d/R/RAD)+rope([segL(x-R,boxY,x-R,y),segA(x,y,R,180,360),segL(x+R,y,x+R,hy)],[x+R,y,y+d])+brk(x,TOP,y+24)+hub(x,y)+box(x-R,boxY);
+    if(fa) s+=arrow(x-R,y,x-R,y+S.N*kk,C.r,9)+arrow(x+R,y,x+R,y+F()*kk,C.e,9)+ci(x-R,y,8,'#121212',2,C.r)+ci(x+R,y,8,'#121212',2,C.e)+T(x-R-18,y+34,`抗力 ${S.N} N`,C.r,'end')+T(x+R+18,y+34,`施力 ${about(F())} N`,C.e);
+    else s+=li(x,y,x-R,y,C.r,10)+li(x,y,x+R,y,C.e,10)+ci(x,y,12,'#121212',3,C.fg)+T(x-R-18,y-6,'抗力臂',C.r,'end')+T(x-R-18,y+fs+2,'1 個半徑',C.r,'end')+T(x+R+18,y-6,'施力臂',C.e)+T(x+R+18,y+fs+2,'1 個半徑',C.e)+tx(x,y+50,'支點',C.fg,fs+2);
+    s+=rul(x-R-g.bw/2-20,g.by+g.bh,boxY+g.bh,C.r)+rul(hx+58,g.hy,hy,C.e);
+  } else {
+    const y=g.y-d, cb=t==='cb', a=-d/R/RAD, X2=x+2*R; hx=cb?x+3*R:x+R; hy=cb?g.hy+2*d:g.hy-2*d; boxY=y+g.bo;
+    const segs=[segL(x-R,TOP,x-R,y),segA(x,y,R,180,0)].concat(cb?[segL(x+R,y,x+R,g.fy),segA(X2,g.fy,R,180,360),segL(hx,g.fy,hx,hy)]:[segL(hx,y,hx,hy)]);
+    s+=cb?ceil(x+R,TOP,4*R+40):ceil(x-R,TOP,160); s+=disc(x,y,R,a)+(cb?disc(X2,g.fy,R,2*d/R/RAD):'')+rope(segs,cb?[hx,g.fy,g.fy+2*d]:[hx,y,y-d])+ci(x-R,TOP+4,9,C.fg,3,RD)+(cb?brk(X2,TOP,g.fy+24)+hub(X2,g.fy):'');
+    s+=brk(x,y-22,y+g.bo-28)+li(x,y+g.bo-28,x,boxY,C.fg,5)+box(x,boxY)+hub(x,y);
+    if(fa){ const f=F()*kk; s+=arrow(x,y,x,y+W0()*kk,C.r,9)+arrow(x-R,y,x-R,y-f,C.fg,9)+arrow(x+R,y,x+R,y-f,cb?C.fg:C.e,9)+ci(x,y,8,'#121212',2,C.r);
+      s+=T(x-g.bw/2-14,boxY+g.bh-8,`${LN()} ${W0()} N`,C.r,'end')+T(x-R-16,y-18,`${about(F())} N`,C.fg,'end')+(cb?T(x+R+16,y-18,`${about(F())} N`,C.fg)+arrow(hx,g.fy,hx,g.fy+f,C.e,9)+T(hx+18,g.fy+30,'施力',C.e)+T(hx+18,g.fy+30+fs*1.25,`${about(F())} N`,C.e):T(x+R+76,y-18,`施力 ${about(F())} N`,C.e));
+      if(!cb) s+=T(x-R-16,TOP+fs+16,'天花板',C.n,'end')+T(x-R-16,TOP+fs*2.25+16,'拉住一半',C.n,'end'); }
+    else { s+=li(x-R,y-7,x,y-7,C.r,10)+li(x-R,y+8,x+R,y+8,C.e,10)+ci(x-R,y,12,'#121212',3,C.fg)+ci(x,y-7,8,'#121212',2,C.r)+T(x-R-20,y+8,'支點',C.fg,'end');
+      const L=(i,q,col)=>cb?tx(hx+16,g.fy+i*fs*1.3,q,col,small?fs-2:fs,'start'):T(x+R+18,y+fs+14+i*fs*1.25,q,col); s+=L(0,'施力臂 2 個半徑',C.e)+L(1,'抗力臂 1 個半徑',C.r); }
+    s+=rul(x+g.bw/2+20,g.y+g.bo+g.bh,boxY+g.bh,C.r)+rul(hx+58,g.hy,hy,C.e);
+  }
+  const p=S.h*ratio(), up=t==='mv';
+  s+=`<g class="hd" data-h="hand" tabindex="0" role="slider" aria-label="拉繩子的手，拉了幾公分" aria-valuemin="0" aria-valuemax="${path()}" aria-valuenow="${r1(p)}"><rect x="${f1(hx-44)}" y="${f1(hy-(up?84:34))}" width="88" height="118" fill="transparent"/>${tail(hx,hy,.85)+fist(hx,hy,.68,up?0:180)}</g>`;
+  if(at){ s+=up?pa(`M${hx+50},${hy+10} V${hy-44} m-11,14 l11,-14 l11,14`,C.n,5):pa(`M${hx+50},${hy-10} V${hy+44} m-11,-14 l11,14 l11,-14`,C.n,5); s+=T(hx+70,hy+8,'拖動手',C.n); }
+  else s+=T(VW-10,VH-fs*2-24,S.phase==='run'?`${f1(S.el)} 秒`:`每秒 10 cm：${tm(p/V).replace('約 ','')} 秒`,C.fg,'end')+T(VW-10,VH-fs-18,`箱子上升 ${cm(S.h)}`,C.r,'end')+T(VW-10,VH-12,`手拉了 ${cm(p)}`,C.e,'end');
+  s+=T(10,VH-12,'側視圖',C.n);
+  keepFocus($('stage'),`<svg viewBox="0 0 ${VW} ${VH}" role="group" aria-label="${NAME[t]}的圖">${s}</svg>`); geo=g;
+}
+function drawLever(){ // the same three points, rolled out as a bar
+  const fx=S.type==='fx', r=110, x=200, y=96, f=fx?x:x-r, l=fx?x-r:x, e=x+r, kk=Math.min(1.5,74/Math.max(W0(),F())), n=W0()*kk, m=F()*kk;
+  $('lt').textContent=fx?'看成一根槓桿：支點在中間':S.type==='mv'?'看成一根槓桿：抗力點在中間':'動滑輪看成槓桿：抗力點在中間';
+  $('lever').innerHTML=`<svg viewBox="0 0 400 212" role="img" aria-label="等效的槓桿">${li(x-r-12,y,x+r+12,y,C.fg,14,'stroke-linecap="round"')+pa(`M${f},${y+8} l-24,42 h48Z`,C.fg,4,C.b)+arrow(l,y,l,y+n,C.r,8)+arrow(e,y,e,fx?y+m:y-m,C.e,8)+ci(f,y,8,'#121212',2,C.fg)+ci(l,y,8,'#121212',2,C.r)+ci(e,y,8,'#121212',2,C.e)+tx(f,y+76,'支點',C.fg,18)+tx(l,y+n+24,`${LN()} ${W0()} N`,C.r,18)+(fx?tx(e,y+m+24,`施力 ${about(F())} N`,C.e,18):tx(e,y+34,S.type==='cb'?'繩子的拉力':'施力',C.e,18)+tx(e,y+57,`${about(F())} N`,C.e,18))}</svg>`;
+}
+function drawWork(){
+  const W=Math.max(260,$('work').clientWidth), H=250, f=F(), p=path(), gap=34, top=34, bot=62, half=(W-gap)/2, kx=Math.min((half-4)/20,8), ky=Math.min((H-top-bot)/Math.max(f,S.N),3), dir=S.N*LIFT/100, run=S.phase==='run';
+  const R=(x,ff,pp,name,q)=>{const w=pp*kx,h=Math.max(3,ff*ky),y=H-bot;return rc(x,y-h,w,h,C.w,3)+`<rect x="${f1(x)}" y="${f1(y-h)}" width="${f1(w*q)}" height="${f1(h)}" fill="${C.w}" fill-opacity=".35"/>`+tx(x,y-h-8,`${about(ff)} N`,C.fg,15,'start')+tx(x,y+20,`${about(pp)} cm`,C.fg,15,'start')+tx(x,y+44,name,C.n,15,'start')};
+  const ex=mov()&&S.P>0;
+  $('work').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="兩個長方形的面積就是功">${R(2,S.N,LIFT,'直接抬',run?Math.min(1,S.el/T0):1)+R(half+gap,f,p,'用'+NAME[S.type],run?S.h/LIFT:1)}</svg><p>${ex?`直接抬 ${r1(dir)} 焦耳，用${NAME[S.type]} <b class="w">${r1Plus(work())} 焦耳</b>。多出來的 ${r1Plus(work()-dir)} 焦耳，變成動滑輪增加的重力位能。`:`兩邊的功都是 <b class="w">${r1(work())} 焦耳</b>，都變成箱子增加的重力位能。`}<br>算功的時候，先把公分換成公尺：10 cm ＝ 0.1 m。</p>`;
+}
+function r1Plus(v){ return String(Math.round(v*100)/100); }
+function drawTime(){ const t=time(), n=v=>S.phase==='run'?Math.min(v,S.el):v, W=Math.max(260,$('time').clientWidth), w=W-110;
+  $('time').innerHTML=`<svg viewBox="0 0 ${W} 190" height="190" role="img" aria-label="時間比較">${[['直接抬，手移動 10 cm',T0],[`用${NAME[S.type]}，手拉 ${path()} cm`,t]].map(([a,v],i)=>{const y=28+i*88;return tx(0,y,a,C.n,15,'start')+rc(2,y+10,w*v/2,34,C.fg,3)+`<rect x="2" y="${y+10}" width="${f1(w*n(v)/2)}" height="34" fill="${C.fg}" fill-opacity=".7"/>`+tx(w*v/2+12,y+34,`${S.phase==='run'?f1(n(v)):v} 秒`,C.fg,17,'start')}).join('')}</svg><p>手一樣快，拉的距離越長，時間就越長。</p>`; }
+const cmp=()=>F()<S.N?0:F()===S.N?1:2; // 0 saves force, 1 same, 2 more
+function drawCalc(){ const n=S.N,p=S.P,t=S.type,w=W0(), e=q=>`<span class="e">${q}</span>`, r=q=>`<span class="r">${q}</span>`, tot=p?`<div>總重量 ＝ ${r(n)} ＋ ${r(p)} ＝ ${r(w+' N')}</div>`:'', W=p?'總重量':'抗力';
+  $('eq').innerHTML=t==='fx'?`<div>施力 × 半徑 ＝ 抗力 × 半徑</div><div>${e('施力')} ＝ ${r('抗力')} ＝ ${e(n+' N')}</div><p>兩個力臂一樣長，所以兩個力一樣大。</p>`:
+    t==='mv'?tot+`<div>施力 × 2 個半徑 ＝ ${W} × 1 個半徑</div><div>${e('施力')} ＝ ${r(w)} ÷ 2 ＝ ${e(about(F())+' N')}</div><p>換一個方法想：兩段繩子一起往上拉，各拉一半。</p>`:
+    tot+`<div>2 段繩子一起往上拉動滑輪</div><div>${e('施力')} ＝ ${r(w)} ÷ 2 ＝ ${e(about(F())+' N')}</div><p>定滑輪不會讓力變小，只把往上拉改成往下拉。</p>`;
+  $('res').innerHTML=[['手的方向',t==='mv'?'往上拉':'往下拉'],['手拉的距離',path()+' cm'],['手作的功',r1Plus(work())+' J'],['花的時間',time()+' 秒'],['直接抬的時間',T0+' 秒']].map(q=>`<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join(''); }
+function draw(){ drawStage(); drawLever(); drawWork(); drawTime(); drawCalc(); const o=s=>`<span style="color:${C.a}">${s}</span>`, c=cmp();
+  $('iN').value=S.N; $('oN').textContent=S.N+' N'; $('iP').value=S.P; $('oP').textContent=S.P+' N'; $('iP').disabled=!mov(); $('sP').textContent=mov()?'動滑輪會跟著箱子一起上升。':'這裡沒有動滑輪。定滑輪的重量由架子撐住。';
+  document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===S.type))); document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===S.view)));
+  $('verdict').innerHTML=S.type==='fx'?`定滑輪：${o('不省力，但是能改變施力的方向')}。手一樣快，時間也一樣。`:c===0?`${S.type==='mv'?'施力是總重量的一半':'施力是總重量的一半，又能往下拉'}。手一樣快的時候：${o('省力，但是費時')}`:`動滑輪太重了。手一樣快的時候，和直接抬箱子比：${o(c===1?'不省力，還費時':'費力，又費時')}`;
+  $('go').disabled=S.phase==='run'; $('reset').disabled=S.phase==='rest'; }
+function drawLog(){ $('log').innerHTML=(log.length?'':'<tr><td colspan="9" class="no" style="text-align:left">還沒有紀錄。先按「拉繩子」。</td></tr>')+log.slice(-8).reverse().map(x=>`<tr><td>${NAME[x.t]}</td><td>${x.N} N</td><td>${x.t==='fx'?'—':x.P+' N'}</td><td>${about(x.f)} N</td><td>${x.p} cm</td><td>${r1Plus(x.w)} J</td><td>${x.s} 秒</td><td>${['✓ 省力','一樣','費力'][x.c]}</td><td>${x.s>T0?'費時':'一樣'}</td></tr>`).join('');
+  const n=log.length,a=log.filter(x=>x.c===0).length,b=log.some(x=>x.t==='fx'); $('score').innerHTML=n?`試了 ${n} 次：省力 ${a} 次，省時 0 次。${a&&b?'<br>手一樣快的時候，功不會變少，力變小，手拉的距離就變長，所以找不到。':''}`:''; }
+function rest(){ cancelAnimationFrame(raf); S.phase='rest'; S.h=0; S.el=0; draw(); }
+function run(){ cancelAnimationFrame(raf); S.phase='run'; S.h=0; S.el=0; const t=time(), lead=.35; let t0=null;
+  const step=now=>{ if(t0===null)t0=now; S.el=clamp((now-t0)/1000-lead,0,t); S.h=LIFT*S.el/t; if(S.el<t){drawStage();drawWork();drawTime();raf=requestAnimationFrame(step)} else {S.phase='done';S.h=LIFT;log.push({t:S.type,N:S.N,P:S.P,f:F(),p:path(),w:work(),s:t,c:cmp()});draw();drawLog()} };
+  draw(); raf=requestAnimationFrame(step); }
+function pull(p){ if(S.phase==='run') return; p=clamp(p,0,path()); S.h=p/ratio(); S.phase=p>.05?'drag':'rest'; drawStage(); $('reset').disabled=S.phase==='rest'; }
+$('iN').oninput=e=>{S.N=+e.target.value;rest()}; $('iP').oninput=e=>{S.P=+e.target.value;rest()}; $('go').onclick=run; $('reset').onclick=rest;
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{S.type=b.dataset.type;history.replaceState(null,'','#'+S.type);rest()}); document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;if(S.phase==='run')document.querySelectorAll('[data-view]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));else draw()});
+(function(box){ let d=null; const sg=()=>S.type==='mv'?-1:1;
+  box.addEventListener('pointerdown',e=>{ if(!e.target.closest('.hd')||S.phase==='run') return; d={y:e.clientY,p:S.h*ratio()}; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+  box.addEventListener('pointermove',e=>{ if(d) pull(d.p+sg()*(e.clientY-d.y)*VW/box.clientWidth/geo.k); });
+  ['pointerup','pointercancel'].forEach(n=>box.addEventListener(n,()=>d=null));
+  box.addEventListener('keydown',e=>{ const u={ArrowDown:1,ArrowUp:-1,ArrowRight:sg(),ArrowLeft:-sg()}[e.key]; if(!u||!e.target.closest('.hd')) return; e.preventDefault(); pull(Math.round(S.h*ratio()+u*sg())); }); })($('stage'));
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.phase!=='run')draw()},80)});
+/* films */
+const FILMS=[['槓桿為什麼能省力？','https://youtu.be/c28Qle39ab4'],['省力，為什麼不能又省時？','https://youtu.be/Zide3sdass0'],['拉大圓還是小圓？輪軸省力或省時','https://youtu.be/Y1tM-1X0KK8']];
+$('links').innerHTML=FILMS.map(([t,u])=>`<a href="${u}">${t}</a>`).join('　');
+const H0=location.hash.slice(1); if(NAME[H0]) S.type=H0; addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAME[h]&&h!==S.type){S.type=h;rest()}});
+drawLog(); draw();
+window.__pu={S,F,path,work,time,cmp,pull,rest,draw};
+})();
+</script>
+</body>
+</html>
