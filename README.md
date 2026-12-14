@@ -4,5 +4,7 @@ Walsh 老師製作的國中理化互動動畫，用瀏覽器就能操作，不�
 
 - [槓桿實驗室](https://walshchen.github.io/science-animations/lever/)：移動支點、抗力點、施力點，馬上算出施力、手移動的距離、功和時間。
 - [常見工具的力臂](https://walshchen.github.io/science-animations/lever/#tools)：找出三個點，確認施力臂和抗力臂。
+- [輪軸實驗室](https://walshchen.github.io/science-animations/wheel-axle/)：改變輪和軸的半徑，選手要拉哪一條繩子，馬上算出施力、手拉的距離、功和時間。
+- [生活裡的輪軸](https://walshchen.github.io/science-animations/wheel-axle/#tools)：先判斷施力在大圓還是小圓，再看省力還是費力。
 
-每個動畫都是一個獨立的 HTML 檔，圖形全部用程式繪製，不載入外部資源。數據是理想化數據，不計槓桿重量與摩擦。
+每個動畫都是一個獨立的 HTML 檔，圖形全部用程式繪製，不載入外部資源。數據是理想化數據，不計摩擦與槓桿、繩子的重量。
