@@ -71,7 +71,7 @@ a{color:var(--fg)}
 </div>
 
 <section id="pA" role="tabpanel" aria-labelledby="tabA">
-  <p class="lead">拖動輪和軸邊緣的圓點，改變半徑；再選手要拉哪一條繩子。按「拉繩子」，箱子會上升 10 公分，手每秒移動 10 公分。綠色是從圓上放出來的繩子，藍色是捲上去的繩子。</p>
+  <p class="lead">拖動輪和軸邊緣的圓點，改變半徑；再選手要拉哪一條繩子。按「拉繩子」，箱子會上升 10 公分，手每秒移動 10 公分。黃色是剛從圓上放出來、或剛捲上去的那一段繩子。</p>
   <div class="row" role="group" aria-label="手拉哪一條繩子"><span>施力在：</span><button data-mode="R">輪上</button><button data-mode="r">軸上</button></div>
   <div id="stage" class="stage"></div>
   <div id="verdict" class="verdict" aria-live="polite"></div>
@@ -136,7 +136,7 @@ const fist=(x,y,k,rot)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${rot
 
 // Twisted rope. The marks belong to the rope, so they travel with the hand (or the box) and run around the rim without slipping.
 // ph = rope length from the point where it leaves the circle down to the hand / box; a mark sits every SP along the rope.
-const SP=13, RB='#B3A88F', RD='#4A443A', GE='#4F9A63', GL='#3F86BE', A0={e:310*RAD,l:50*RAD}; // A0: angle wound on each circle at the start
+const SP=13, RB='#B3A88F', RD='#4A443A', GE='#E2BE4B', GL='#E2BE4B', A0={e:310*RAD,l:50*RAD}; // A0: angle wound on each circle at the start
 const ropeV=(x,y1,y2,w,y0,ph,nw)=>{let d='';const h=w/2-1,n0=Math.ceil((y0+ph-y2)/SP);for(let n=n0;;n++){const y=y0+ph-n*SP;if(y<y1+2)break;if(y<y2-2)d+=`M${f1(x-h)},${f1(y+3)}L${f1(x+h)},${f1(y-3)}`}return li(x,y1,x,y2,RB,w)+(nw>1?li(x,y1,x,Math.min(y2,y1+nw),GE,w):'')+pa(d,RD,2.4)};
 const ropeO=(cx,cy,R,w,left,ph,ang,nw)=>{let d='';const h=w/2-1,at=(q,a)=>{const t=left?Math.PI+a:-a;return `${f1(cx+q*Math.cos(t))},${f1(cy+q*Math.sin(t))}`},arc=(b,col)=>`<path d="M${at(R,0)} A${f1(R)},${f1(R)} 0 ${b>Math.PI?1:0} ${left?1:0} ${at(R,b)}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
   for(let a=((-ph)%SP+SP)%SP;a<ang*R-2;a+=SP) d+=`M${at(R-h,(a+3)/R)}L${at(R+h,(a-3)/R)}`;
@@ -156,7 +156,7 @@ function setR(w,v){ v=Math.round(v/5)*5; if(w==='R') v=clamp(v,Math.max(15,S.r+5
 const keepFocus=(box,html)=>{const a=document.activeElement,k=a&&a.dataset&&box.contains(a)?a.dataset.h:null;box.innerHTML=html;if(k){const q=box.querySelector(`[data-h="${k}"]`);if(q)q.focus({preventScroll:true});}};
 function drawStage(){
   const W=Math.max(300,$('stage').clientWidth), small=W<620, fs=small?14:18, k=small?Math.min(2.9,(W-120)/80):3.6, Rm=40*k, up=LIFT*k, far=Math.max(path(),15)*k;
-  const cx=small?W/2:W*.34, by=small?66:72, cy=by+(small?52:58)+Rm, hy0=cy+Rm+(small?34:40), boxB=cy+Rm+up+(small?74:92), H=Math.max(hy0+far+(small?112:108),boxB+(small?fs*3+64:fs*2+26));
+  const cx=small?W/2:W*.34, by=small?66:72, cy=by+(small?52:58)+Rm, hy0=cy+Rm+(small?34:40), boxB=cy+Rm+up+(small?74:92), H=Math.max(hy0+far+(small?112:158),boxB+(small?fs*3+64:fs*2+26));
   const e=aE()*k,l=aL()*k,hand=path()*S.prog,th=hand/aE(),xe=cx-e,xl=cx+l,bx=boxB-up*S.prog,hy=hy0+hand*k,f=F(),kk=Math.min(small?.9:1.4,(small?88:110)/Math.max(f,S.N));
   let s='';
   // lever picture above, lined up with the ropes
@@ -180,7 +180,7 @@ function drawStage(){
   } else {
     const yA=hy0, xA=xe-(small?33:40), yB=boxB-bh/2, xB=xl+bw/2+(small?14:20), rul=(x,y0,y,col)=>li(x,y0,x,y,col,5)+li(x-7,y0,x+7,y0,col,3)+li(x-7,y,x+7,y,col,3);
     s+=rul(xA<10?xe+26:xA,yA,hy,C.e)+rul(xB,yB,yB-up*S.prog,C.r);
-    s+=tx(W-(small?8:16),H-fs-20,`繩子變短，箱子上升 ${r1(LIFT*S.prog)} cm`,C.r,fs,'end')+tx(W-(small?8:16),H-12,`繩子變長，手拉了 ${r1(hand)} cm`,C.e,fs,'end')+tx(W-(small?8:16),small?H-fs*2-28:34,`${tm(time()*S.prog).replace('約 ','')} 秒`,C.fg,fs+7,'end');
+    s+=tx(W-(small?8:16),H-fs-20,`${small?'':'垂下的'}繩子變短，箱子上升 ${r1(LIFT*S.prog)} cm`,C.r,fs,'end')+tx(W-(small?8:16),H-12,`${small?'':'垂下的'}繩子變長，手拉了 ${r1(hand)} cm`,C.e,fs,'end')+tx(W-(small?8:16),small?H-fs*2-28:34,`${tm(time()*S.prog).replace('約 ','')} 秒`,C.fg,fs+7,'end');
   }
   s+=tx(small?8:16,H-12,small?'正視圖（示意圖）':'正視圖',C.n,fs-2,'start');
   if(!small){ // side view, seen from the left: wheel left, axle right; marks on the near surface move down
