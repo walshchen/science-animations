@@ -7,5 +7,6 @@ Walsh 老師製作的國中理化互動動畫，用瀏覽器就能操作，不�
 - [輪軸實驗室](https://walshchen.github.io/science-animations/wheel-axle/)：改變輪和軸的半徑，選手要拉哪一條繩子，馬上算出施力、手拉的距離、功和時間。
 - [生活裡的輪軸](https://walshchen.github.io/science-animations/wheel-axle/#tools)：先判斷施力在大圓還是小圓，再看省力還是費力。
 - [滑輪實驗室](https://walshchen.github.io/science-animations/pulley/)：拉動繩子，比較定滑輪、動滑輪和滑輪組的施力、距離、功和時間，再找出支點。
+- [斜面與螺旋實驗室](https://walshchen.github.io/science-animations/incline/)：改變斜面的高度和長度，比較施力、功和時間；改變螺距，把螺紋展開成斜面。
 
 每個動畫都是一個獨立的 HTML 檔，圖形全部用程式繪製，不載入外部資源。數據是理想化數據，不計摩擦與槓桿、繩子的重量。
