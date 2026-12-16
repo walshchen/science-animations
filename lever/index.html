@@ -20,6 +20,7 @@ p{margin:0 0 10px;max-width:62ch}
 button{font:inherit;font-weight:700;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
 button:hover{border-color:var(--fg)}
 button:focus-visible,input:focus-visible,.hd:focus-visible,.spot:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.hd:focus:not(:focus-visible),.spot:focus:not(:focus-visible){outline:none}
 button[aria-pressed=true],button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 button:disabled{opacity:.45;cursor:default}
 .tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:0 0 14px}
@@ -71,13 +72,13 @@ a{color:var(--fg)}
 </div>
 
 <section id="pA" role="tabpanel" aria-labelledby="tabA">
-  <p class="lead">拖動支點、抗力點、施力點，下面會馬上算出要用多少力。按「抬起來」，箱子會上升 10 公分，手每秒移動 10 公分。</p>
+  <p class="lead">先拖動支點、抗力點、施力點，排好槓桿，下面會馬上算出要用多少力。再拖動施力點上的手，把箱子抬起來：拖多遠就抬多高，一直到棍子轉不動為止（虛線是棍子最多能轉到的位置）。手每秒移動 10 公分，用來算時間。也可以按「抬起來」，讓手自己動。</p>
   <div id="stage" class="stage"></div>
   <div id="verdict" class="verdict" aria-live="polite"></div>
-  <div class="row"><button id="go" class="main">抬起來</button><button id="reset">回到水平</button></div>
+  <div class="row"><button id="go" class="main">抬起來</button><button id="reset">回到開始</button></div>
   <div class="calc">
     <section class="box"><h2>計算施力</h2><div class="eq" id="eq"></div></section>
-    <section class="box"><h2>抬高 10 公分的結果</h2><dl id="res"></dl></section>
+    <section class="box"><h2 id="restitle">抬起來的結果</h2><dl id="res"></dl></section>
   </div>
   <div class="ctl">
     <label><span>支點的位置</span><output id="oP"></output><input id="iP" type="range" min="0" max="100" step="5"></label>
@@ -92,8 +93,8 @@ a{color:var(--fg)}
   </div>
   <section class="box">
     <h2>挑戰：找得到又省力、又省時的槓桿嗎？</h2>
-    <p>和「不用槓桿，直接抬」比，每次手都一樣快，每秒 10 公分。每抬一次，就多一列紀錄。</p>
-    <div class="scroll"><table><thead><tr><th>排列</th><th>施力臂</th><th>抗力臂</th><th>施力</th><th>手移動的距離</th><th>功</th><th>時間</th><th>省力？</th><th>省時？</th></tr></thead><tbody id="log"></tbody></table></div>
+    <p>和「不用槓桿，直接抬」比，每次手都一樣快，每秒 10 公分。拖動手把箱子抬起來，放開手，就多一列紀錄。</p>
+    <div class="scroll"><table><thead><tr><th>排列</th><th>施力臂</th><th>抗力臂</th><th>施力</th><th>箱子上升</th><th>手移動的距離</th><th>功</th><th>時間</th><th>省力？</th><th>省時？</th></tr></thead><tbody id="log"></tbody></table></div>
     <div id="score" aria-live="polite"></div>
   </section>
 </section>
@@ -109,7 +110,7 @@ a{color:var(--fg)}
 </section>
 
 <footer>
-  <p>理想化數據：不計槓桿的重量和摩擦，手以固定的快慢移動，施力和抗力都是鉛直方向，手移動的距離是指上下移動的距離。棍子固定在支點上，只能轉動。真實的工具有摩擦，手作的功會再多一些。工具圖是示意圖，力臂的倍數依圖上的長度計算。</p>
+  <p>理想化數據：不計槓桿的重量和摩擦，手以固定的快慢移動，施力和抗力都是鉛直方向，手移動的距離是指上下移動的距離。棍子固定在支點上，只能轉動；支點架在離地 50 公分高的地方，棍子碰到地面或轉到 40° 就停住。真實的工具有摩擦，手作的功會再多一些。工具圖是示意圖，力臂的倍數依圖上的長度計算。</p>
   <p id="links"></p>
   <p><a href="../wheel-axle/">輪軸實驗室</a>　<a href="../pulley/">滑輪實驗室</a>　<a href="../incline/">斜面與螺旋實驗室</a>　<a href="../">其他互動動畫</a></p>
   <p>Walsh 老師 製作</p>
@@ -118,7 +119,8 @@ a{color:var(--fg)}
 <script>
 (function(){
 'use strict';
-const $=id=>document.getElementById(id), LIFT=10, V=10, RAD=Math.PI/180;
+addEventListener('pointerdown',()=>window.__ptr=true,true); addEventListener('keydown',()=>window.__ptr=false,true); // no focus ring after a mouse or finger drag
+const $=id=>document.getElementById(id), V=10, RAD=Math.PI/180;
 const C={e:'#7BD389',r:'#6FC3FF',w:'#C9A8FF',fg:'#F2F0EA',n:'#C9C5BB',l:'#45433e',a:'#FF7A1A',b:'#2A2927',bg:'#151514'};
 const r1=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1)};
 const f1=v=>(+v).toFixed(1);
@@ -130,59 +132,90 @@ const ci=(x,y,r,col,w,fill)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" strok
 const vArrow=(x,y1,y2,col,w)=>{w=w||6;const d=Math.sign(y2-y1)||1,h=Math.min(w*2.6,Math.abs(y2-y1)*.6);return li(x,y1,x,y2-d*h*.6,col,w)+`<path d="M${f1(x-w*1.6)},${f1(y2-d*h)} L${f1(x)},${f1(y2)} L${f1(x+w*1.6)},${f1(y2-d*h)}Z" fill="${col}"/>`};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-/* ================= A: build your own lever. Positions in cm on a 100 cm beam ================= */
-const MINR=20, MINE=10;                       // shortest arms: the box end must be able to rise 10 cm
-const S={P:20,R:0,E:80,N:60,ang:0,phase:'rest',prog:0}, log=[];
-let raf=0, geo;
-const dF=()=>Math.abs(S.E-S.P), dR=()=>Math.abs(S.R-S.P), F=()=>S.N*dR()/dF(), path=()=>LIFT*dF()/dR(), work=()=>S.N*LIFT/100, time=()=>path()/V, T0=LIFT/V;
-const amax=()=>Math.asin(LIFT/2/dR()), opp=()=>(S.E-S.P)*(S.R-S.P)<0;
+/* ================= A: build your own lever. Positions in cm on a 100 cm beam =================
+   The bar starts level (box risen 0). Dragging the hand turns it about the fulcrum: the box rises h = dR·sinθ,
+   the hand moves s = dF·sinθ up or down (vertical distances, so s = h·dF/dR). The bar stops when the end away
+   from the box touches the floor (the fulcrum sits HS cm above it) or when it has turned AMAX. */
+const MINR=20, MINE=10;                       // shortest arms
+const HS=50, AMAX=40*RAD, STEP=10;            // fulcrum height above the floor; largest turn; 「抬起來」 lifts 10 cm more
+const S={P:20,R:0,E:80,N:60,h:0,ang:0,phase:'rest',base:0}, log=[];
+let raf=0, geo, lock=null, kt=0, hd0=null;
+const dF=()=>Math.abs(S.E-S.P), dR=()=>Math.abs(S.R-S.P), F=()=>S.N*dR()/dF(), opp=()=>(S.E-S.P)*(S.R-S.P)<0;
+// the bar runs from -3 to 103 cm; the side with the box goes up, the other side goes down
+const rise=()=>S.R>S.P?103-S.P:S.P+3, fall=()=>S.R>S.P?S.P+3:103-S.P;
+const floorA=()=>fall()>HS?Math.asin(HS/fall()):Infinity, byFloor=()=>floorA()<=AMAX, amax=()=>Math.min(AMAX,floorA());
+const hmax=()=>dR()*Math.sin(amax()), smax=()=>dF()*Math.sin(amax());
+const path=()=>S.h*dF()/dR(), hh=()=>Math.round(S.h*10)/10, work=()=>S.N*hh()/100, time=()=>path()/V, tDirect=()=>S.h/V;
+const atEnd=()=>S.h>=hmax()-.05;
+const nf=v=>String(Math.round(v*1000)/1000);
 const kind=()=>opp()?'支點在中間':dF()>dR()?'抗力點在中間':dF()<dR()?'施力點在中間':'兩個力在同一點';
 const ok=(w,v)=>{const q={P:S.P,R:S.R,E:S.E,[w]:v};return v>=0&&v<=100&&Math.abs(q.R-q.P)>=MINR&&Math.abs(q.E-q.P)>=MINE};
 // nearest allowed place, so a point can be dragged across the others
 function put(w,v){ let best=null; for(let x=0;x<=100;x+=5) if(ok(w,x)&&(best===null||Math.abs(x-v)<Math.abs(best-v))) best=x; if(best!==null&&best!==S[w]){S[w]=best;rest();} else syncCtl(); }
 function nudge(w,d){ for(let x=S[w]+d;x>=0&&x<=100;x+=d) if(ok(w,x)){S[w]=x;rest();return;} }
-function rest(){ cancelAnimationFrame(raf); S.phase='rest'; S.ang=0; S.prog=0; draw(); }
-const keepFocus=(box,html)=>{const a=document.activeElement,k=a&&a.dataset&&box.contains(a)?a.dataset.h||a.dataset.k:null;box.innerHTML=html;if(k){const q=box.querySelector(`[data-h="${k}"],[data-k="${k}"]`);if(q)q.focus({preventScroll:true});}};
+function setH(h,keep){ S.h=clamp(h,0,hmax()); S.ang=Math.asin(clamp(S.h/dR(),0,1)); if(!keep) S.phase=S.h>0?'lift':'rest'; }
+function rest(){ cancelAnimationFrame(raf); clearTimeout(kt); kt=0; hd0=null; S.phase='rest'; S.h=0; S.ang=0; S.base=0; draw(); }
+// one row for each lift of at least 1 cm
+function commit(){ if(S.h>=1&&Math.abs(S.h-S.base)>.05){ log.push({kind:kind(),a:dF(),b:dR(),f:F(),h:S.h,p:path(),w:work(),t:time()}); drawLog(); } S.base=S.h; }
+const keepFocus=(box,html)=>{const a=document.activeElement,k=a&&a.dataset&&box.contains(a)?a.dataset.h||a.dataset.k:null;box.innerHTML=html;if(k){const q=box.querySelector(`[data-h="${k}"],[data-k="${k}"]`);if(q)q.focus({preventScroll:true,focusVisible:!window.__ptr});}};
 
 function drawStage(){
-  const W=Math.max(300,$('stage').clientWidth), small=W<620, fs=small?14:19, pad=small?34:80, k=(W-2*pad)/100;
+  const W=Math.max(300,$('stage').clientWidth), small=W<620, fs=small?14:19, pad0=small?62:80, kW=(W-2*pad0)/100;
   const up=opp()?-1:1, f=F(), big=Math.max(f,S.N), al=small?74:100, kk=Math.min(small?.9:1.2,al/big), sR=Math.sign(S.R-S.P);
-  const swing=20*k, py=Math.max(small?150:200, swing+(small?40:50)), H=py+Math.max(swing, 8+al+fs)+(small?118:140);
-  const px=pad+S.P*k, at=x=>{const d=(x-S.P)*k;return [px+d*Math.cos(S.ang),py-d*sR*Math.sin(S.ang)]};
-  const [fx,fy]=at(S.E),[rx,ry]=at(S.R),A=at(-3),B=at(103),deg=-sR*S.ang/RAD,bw=small?32:48,bh=small?26:38;
-  let s=li(px-40,py+46,px+40,py+46,C.l,3)+pa(`M${f1(px)},${py} L${f1(px-20)},${py+44} H${f1(px+20)}Z`,C.fg,4,C.b)+tx(px,py+46+fs+3,'支點',C.fg,fs);
+  const bw=small?32:48, bh=small?26:38, sc=small?.5:.62, hand=130*sc+12, sa=Math.sin(amax()), topm=small?44:58, rows=2*fs+(small?52:60);
+  // room above and below the fulcrum for the whole swing, so the picture does not change while the hand moves
+  const ext=k=>[Math.max(dR()*sa*k+bh+14,rise()*sa*k+10,up>0?dF()*sa*k+8+f*kk+fs+14:hand),
+                Math.max(HS*k+fs+12,8+S.N*kk+fs+8,up<0?dF()*sa*k+8+f*kk+fs+10:hand)];
+  let k=lock||kW; if(!lock){ const HM=small?600:640; for(let i=0;i<40;i++){const [t,b]=ext(k); if(topm+t+b+rows<=HM) break; k*=.96;} }
+  const [top,bot]=ext(k), py=topm+top, H=py+bot+rows, pad=(W-100*k)/2, px=pad+S.P*k, yF=py+HS*k, rest0=S.phase==='rest';
+  const at=(x,a)=>{const d=(x-S.P)*k;a=a===undefined?S.ang:a;return [px+d*Math.cos(a),py-d*sR*Math.sin(a)]};
+  const [fx,fy]=at(S.E),[rx,ry]=at(S.R),A=at(-3),B=at(103),deg=-sR*S.ang/RAD,G1=at(-3,amax()),G2=at(103,amax()),hw=clamp(HS*k*.22,14,30);
+  // floor, support and the farthest the bar can turn (dashed)
+  let s=li(8,yF,W-8,yF,C.l,4)+tx(S.P>50?12:W-12,yF-8,'地面',C.n,fs-2,S.P>50?'start':'end')+pa(`M${f1(px)},${f1(py)} L${f1(px-hw)},${f1(yF)} H${f1(px+hw)}Z`,C.fg,4,C.b)+tx(px,yF+fs+4,'支點',C.fg,fs);
+  s+=li(G1[0],G1[1],G2[0],G2[1],C.n,3,'stroke-dasharray="4 9" stroke-linecap="round" opacity=".6"');
   const pin=ci(px,py,small?7:8,C.fg,3,'#121212');
-  if(S.phase==='rest') for(let x=0;x<=100;x+=10) s+=li(pad+x*k,py+5,pad+x*k,py+(x%50?11:15),C.n,2);
+  if(rest0) for(let x=0;x<=100;x+=10) s+=li(pad+x*k,py+5,pad+x*k,py+(x%50?11:15),C.n,2);
   s+=li(A[0],A[1],B[0],B[1],C.fg,9,'stroke-linecap="round"');
   s+=`<g transform="translate(${f1(rx)},${f1(ry)}) rotate(${f1(deg)})"><rect x="${-bw/2}" y="${-bh-5}" width="${bw}" height="${bh}" rx="3" fill="${C.b}" stroke="${C.r}" stroke-width="4"/></g>`;
+  // the hand grips the bar from the side it pushes: from above when it presses down, from below when it lifts
+  const hy=up<0?-(30*sc+5):30*sc+5, hr=up<0?0:180, busy=S.phase==='run';
+  s+=`<g class="hd" data-h="hand" tabindex="0" role="slider" aria-label="施力點上的手，${up<0?'往下壓':'往上抬'}就能抬起箱子，公分" aria-valuemin="0" aria-valuemax="${r1(smax())}" aria-valuenow="${r1(path())}" aria-valuetext="手移動了 ${r1(path())} 公分，箱子上升 ${r1(S.h)} 公分"${busy?' aria-disabled="true"':''}><g transform="translate(${f1(fx)},${f1(fy)}) rotate(${f1(deg)})">${fist(0,hy,sc,hr)}<circle cx="0" cy="${f1(hy+(up<0?-24:24)*sc)}" r="${small?34:40}" fill="transparent"/></g></g>`;
   s+=vArrow(rx,ry+8,ry+8+S.N*kk,C.r)+tx(clamp(rx,fs*2.6,W-fs*2.6),ry+8+S.N*kk+fs+2,`抗力 ${S.N} N`,C.r,fs);
-  const tip=fy-8-f*kk; s+=up<0?vArrow(fx,tip,fy-8,C.e):vArrow(fx,fy-8,tip,C.e);
-  s+=tx(clamp(fx,fs*3,W-fs*3),Math.max(fs*2.6,tip-8),`施力 ${r1(f)} N`,C.e,fs);
-  if(S.phase==='rest'){
-    const b2=H-fs-12, b1=b2-fs-24, arm=(x,y,col,t)=>li(x,col===C.r?ry+8+S.N*kk+fs+10:py+10,x,y+8,col,2,'stroke-dasharray="6 6"')+li(px,y,x,y,col,4)+li(px,y-7,px,y+7,col,4)+li(x,y-7,x,y+7,col,4)+tx(clamp((px+x)/2,fs*3.6,W-fs*3.6),y+fs+4,t,col,fs);
-    s+=li(px,py+46+fs+10,px,b2+8,C.fg,2,'stroke-dasharray="6 6"')+arm(rx,b1,C.r,`抗力臂 ${dR()} cm`)+arm(fx,b2,C.e,`施力臂 ${dF()} cm`);
+  const tip=up>0?fy-8-f*kk:fy+8+f*kk; s+=vArrow(fx,up>0?fy-8:fy+8,tip,C.e);
+  s+=tx(clamp(fx,fs*3,W-fs*3),up>0?tip-8:tip+fs+2,`施力 ${r1(f)} N`,C.e,fs);
+  if(rest0){
+    const b2=H-fs-12, b1=b2-fs-24, fe=up>0?fy+hand:tip+fs+10;
+    const arm=(x,y,col,t)=>li(x,col===C.r?ry+8+S.N*kk+fs+10:fe,x,y+8,col,2,'stroke-dasharray="6 6"')+li(px,y,x,y,col,4)+li(px,y-7,px,y+7,col,4)+li(x,y-7,x,y+7,col,4)+tx(clamp((px+x)/2,fs*3.6,W-fs*3.6),y+fs+4,t,col,fs);
+    s+=li(px,yF+fs+10,px,b2+8,C.fg,2,'stroke-dasharray="6 6"')+arm(rx,b1,C.r,`抗力臂 ${dR()} cm`)+arm(fx,b2,C.e,`施力臂 ${dF()} cm`);
     for(const [n,x,y,col,nm] of [['P',px,py,C.fg,'支點'],['R',rx,ry,C.r,'抗力點'],['E',fx,fy,C.e,'施力點']])
-      s+=`<g class="hd" data-h="${n}" tabindex="0" role="slider" aria-label="${nm}的位置，公分" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${S[n]}"><circle cx="${f1(x)}" cy="${f1(n==='P'?y+26:y)}" r="${small?22:27}" fill="transparent"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${small?10:12}" fill="${col}" stroke="#121212" stroke-width="3"/></g>`;
+      s+=`<g class="hd" data-h="${n}" tabindex="0" role="slider" aria-label="${nm}的位置，公分" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${S[n]}"><circle cx="${f1(x)}" cy="${f1(n==='P'?y+26:n==='E'?y-16*up:y)}" r="${small?22:27}" fill="transparent"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${small?10:12}" fill="${col}" stroke="#121212" stroke-width="3"/></g>`;
   }else{
     s+=pin;
-    const a0=amax(), yr=py+dR()*k*Math.sin(a0), yf=py-(S.E-S.P)*k*sR*Math.sin(-a0), o=small?18:32, o2=small?38:62, sx=(x,d)=>x+(x>px?(x+d+12>W?-1:1):(x-d-12<0?1:-1))*d, xr=sx(rx,o2), xf=Math.abs(sx(fx,o)-xr)<12?xr+24:sx(fx,o);
+    const o=small?36:48, o2=small?38:62, sx=(x,d)=>x+(x>px?(x+d+12>W?-1:1):(x-d-12<0?1:-1))*d, xr=sx(rx,o2), xf=Math.abs(sx(fx,o)-xr)<12?xr+24:sx(fx,o);
     const rul=(x,y0,y,col)=>li(x,y0,x,y,col,5)+li(x-7,y0,x+7,y0,col,3)+li(x-7,y,x+7,y,col,3);
-    s+=rul(xf,yf,fy,C.e)+rul(xr,yr,ry,C.r)+tx(W/2,H-fs-18,`箱子上升 ${r1(LIFT*S.prog)} cm`,C.r,fs)+tx(W/2,H-12,`手移動了 ${r1(path()*S.prog)} cm`,C.e,fs)+ci(rx,ry,6,C.bg,2,C.r)+ci(fx,fy,6,C.bg,2,C.e);
+    const why=byFloor()?'棍子碰到地面':`棍子轉到 ${Math.round(AMAX/RAD)}°`;
+    s+=rul(xf,py,fy,C.e)+rul(xr,py,ry,C.r)+tx(W/2,H-fs-18,`箱子上升 ${r1(S.h)} cm${atEnd()?`（到底了：${why}）`:''}`,C.r,fs)+tx(W/2,H-12,`手移動了 ${r1(path())} cm`,C.e,fs)+ci(rx,ry,6,C.bg,2,C.r)+ci(fx,fy,6,C.bg,2,C.e);
   }
-  s+=tx(small?10:18,small?22:32,kind(),C.fg,fs+1,'start')+(S.phase==='rest'?tx(W-(small?10:18),small?22:32,'側視圖（示意圖）',C.n,fs-2,'end'):tx(W-(small?10:18),small?24:36,`${r1(time()*S.prog)} 秒`,C.fg,fs+6,'end'));
+  s+=tx(small?10:18,small?22:32,kind(),C.fg,fs+1,'start')+(rest0?tx(W-(small?10:18),small?22:32,'側視圖（示意圖）',C.n,fs-2,'end'):tx(W-(small?10:18),small?24:36,`${r1(time())} 秒`,C.fg,fs+6,'end'));
   keepFocus($('stage'),`<svg viewBox="0 0 ${W} ${f1(H)}" height="${f1(H)}" role="group" aria-label="槓桿側視圖">${s}</svg>`);
-  geo={pad,k,px};
+  // outlines of the hand and the box, for checking that they stay inside the picture
+  const c=Math.cos(deg*RAD), sn=Math.sin(deg*RAD), bb=(ox,oy,pts)=>{const q=pts.map(([x,y])=>[ox+x*c-y*sn,oy+x*sn+y*c]);return [Math.min(...q.map(p=>p[0])),Math.min(...q.map(p=>p[1])),Math.max(...q.map(p=>p[0])),Math.max(...q.map(p=>p[1]))]};
+  const hp=[[-36,-100],[40,-100],[-36,30],[40,30]].map(([x,y])=>hr?[-x*sc,hy-y*sc]:[x*sc,hy+y*sc]);
+  geo={pad,k,px,py,W,H,yF,hand:bb(fx,fy,hp),box:bb(rx,ry,[[-bw/2,-bh-5],[bw/2,-bh-5],[-bw/2,-5],[bw/2,-5]]),ends:[A,B]};
 }
 function drawWork(){
-  const W=Math.max(260,$('work').clientWidth), H=250, f=F(), p=path(), gap=34, top=34, bot=62, half=(W-gap)/2, kx=Math.min((half-4)/Math.max(p,LIFT),8), ky=Math.min((H-top-bot)/Math.max(f,S.N),3);
-  const R=(x,ff,pp,name,frac)=>{const w=Math.max(3,pp*kx),h=Math.max(3,ff*ky),y=H-bot;
-    return `<rect x="${f1(x)}" y="${f1(y-h)}" width="${f1(w)}" height="${f1(h)}" fill="none" stroke="${C.w}" stroke-width="3"/><rect x="${f1(x)}" y="${f1(y-h)}" width="${f1(w*frac)}" height="${f1(h)}" fill="${C.w}" fill-opacity=".35"/>`+tx(x,y-h-8,`${r1(ff)} N`,C.fg,15,'start')+tx(x,y+20,`${r1(pp)} cm`,C.fg,15,'start')+tx(x,y+44,name,C.n,15,'start');};
-  $('work').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="兩個面積相同的長方形">${R(2,S.N,LIFT,'直接抬',S.phase==='rest'?1:Math.min(1,S.prog*time()/T0))+R(half+gap,f,p,'用槓桿',S.phase==='rest'?1:S.prog)}</svg><p>兩邊的功都是 <b class="w">${r1(work())} 焦耳</b>。長方形的面積一樣大。<br>算功的時候，先把公分換成公尺：10 cm ＝ 0.1 m。</p>`;
+  const W=Math.max(260,$('work').clientWidth), H=250, f=F(), h=S.h, p=path(), gap=34, top=34, bot=62, half=(W-gap)/2, kx=Math.min((half-4)/Math.max(smax(),hmax()),8), ky=Math.min((H-top-bot)/Math.max(f,S.N),3);
+  const R=(x,ff,pp,name)=>{const w=Math.max(2,pp*kx),h=Math.max(3,ff*ky),y=H-bot;
+    return `<rect x="${f1(x)}" y="${f1(y-h)}" width="${f1(w)}" height="${f1(h)}" fill="${C.w}" fill-opacity=".35" stroke="${C.w}" stroke-width="3"/>`+tx(x,y-h-8,`${r1(ff)} N`,C.fg,15,'start')+tx(x,y+20,`${r1(pp)} cm`,C.fg,15,'start')+tx(x,y+44,name,C.n,15,'start');};
+  const m=hh()/100;
+  $('work').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="兩個面積相同的長方形">${R(2,S.N,h,'直接抬')+R(half+gap,f,p,'用槓桿')}</svg>`+
+    (h>0?`<p>兩邊的功都是 <b class="w">${nf(work())} 焦耳</b>。長方形的面積一樣大。<br>算功的時候，先把公分換成公尺：${r1(h)} cm ＝ ${nf(m)} m，${S.N} N × ${nf(m)} m ＝ ${nf(work())} J。</p>`
+         :`<p>拖動施力點上的手，把箱子抬起來。抬得越高，兩個長方形就越寬，面積一直一樣大。</p>`);
 }
 function drawTime(){
-  const t=time(), m=Math.max(t,T0), W=Math.max(260,$('time').clientWidth), w=W-84, el=S.phase==='rest'?null:S.prog*t;
-  const bar=(y,n,v)=>{const now=el===null?v:Math.min(v,el);return tx(0,y,n,C.n,15,'start')+`<rect x="0" y="${y+10}" width="${f1(w*v/m)}" height="34" fill="none" stroke="${C.fg}" stroke-width="3"/><rect x="0" y="${y+10}" width="${f1(w*now/m)}" height="34" fill="${C.fg}" fill-opacity=".8"/>`+tx(w*v/m+10,y+34,`${r1(now)} 秒`,C.fg,17,'start')};
-  $('time').innerHTML=`<svg viewBox="0 0 ${W} 190" height="190" role="img" aria-label="時間比較">${bar(28,'直接抬，手移動 10 cm',T0)+bar(116,`用槓桿，手移動 ${r1(path())} cm`,t)}</svg><p>手一樣快，移動的距離越長，時間就越長。</p>`;
+  const t=time(), t0=tDirect(), m=Math.max(smax(),hmax())/V, W=Math.max(260,$('time').clientWidth), w=W-84;
+  const bar=(y,n,v)=>tx(0,y,n,C.n,15,'start')+`<rect x="0" y="${y+10}" width="${f1(w*v/m)}" height="34" fill="${C.fg}" fill-opacity=".8" stroke="${C.fg}" stroke-width="3"/>`+tx(w*v/m+10,y+34,`${r1(v)} 秒`,C.fg,17,'start');
+  $('time').innerHTML=`<svg viewBox="0 0 ${W} 190" height="190" role="img" aria-label="時間比較">${bar(28,`直接抬，手移動 ${r1(S.h)} cm`,t0)+bar(116,`用槓桿，手移動 ${r1(path())} cm`,t)}</svg><p>手一樣快，每秒 ${V} 公分。移動的距離越長，時間就越長。</p>`;
 }
 function syncCtl(){ for(const w of ['P','R','E']){ $('i'+w).value=S[w]; $('o'+w).textContent=S[w]+' cm'; } $('iN').value=S.N; $('oN').textContent=S.N+' N'; }
 // "= 20" when exact to one decimal, otherwise "約 33.3"
@@ -190,38 +223,53 @@ const about=v=>Math.abs(v*10-Math.round(v*10))<1e-9?r1(v):'約 '+r1(v);
 function drawCalc(){
   const a=dF(),b=dR(),m=S.N*b;
   $('eq').innerHTML=`<div>施力 × 施力臂 ＝ 抗力 × 抗力臂</div><div><span class="e">施力</span> × <span class="e">${a}</span> ＝ <span class="r">${S.N}</span> × <span class="r">${b}</span> ＝ ${m}</div><div><span class="e">施力</span> ＝ ${m} ÷ ${a} ＝ <span class="e">${about(F())} N</span></div>`;
-  $('res').innerHTML=[['手移動的距離',about(path())+' cm'],['手作的功',r1(work())+' J'],['花的時間',about(time())+' 秒'],['直接抬的時間',r1(T0)+' 秒'],['出力的方向',opp()?'手往下壓':'手往上抬']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
+  $('restitle').textContent=S.h>0?`箱子抬高 ${r1(S.h)} 公分的結果`:'抬起來的結果';
+  $('res').innerHTML=[['箱子上升',r1(S.h)+' cm'],['手移動的距離',r1(path())+' cm'],['手作的功',nf(work())+' J'],['用槓桿的時間',r1(time())+' 秒'],['直接抬的時間',r1(tDirect())+' 秒'],['出力的方向',opp()?'手往下壓':'手往上抬'],['最多能抬高',r1(hmax())+' cm']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
 }
 function draw(){
   drawStage(); drawWork(); drawTime(); drawCalc(); syncCtl();
   const a=dF()>dR()?'省力，但是費時':dF()<dR()?'費力，但是省時':null;
   $('verdict').innerHTML=a?`施力臂${dF()>dR()?'比較長':'比較短'}。手一樣快的時候：<span style="color:${C.a}">${a}</span>`:`兩段力臂一樣長：<span style="color:${C.a}">不省力也不費力，時間也和直接抬一樣</span>${opp()?'。但能改變出力的方向':''}`;
-  $('go').disabled=S.phase==='run'; $('reset').disabled=S.phase==='rest';
+  $('go').disabled=S.phase==='run'||atEnd(); $('reset').disabled=S.phase==='rest';
 }
 function drawLog(){
-  $('log').innerHTML=(log.length?'':`<tr><td colspan="9" class="no" style="text-align:left">還沒有紀錄。先按「抬起來」。</td></tr>`)+log.slice(-8).reverse().map(x=>`<tr><td>${x.kind}</td><td>${x.a} cm</td><td>${x.b} cm</td><td>${r1(x.f)} N</td><td>${r1(x.p)} cm</td><td>${r1(x.w)} J</td><td>${r1(x.t)} 秒</td><td>${x.a>x.b?'✓ 省力':x.a===x.b?'一樣':'費力'}</td><td>${x.a<x.b?'✓ 省時':x.a===x.b?'一樣':'費時'}</td></tr>`).join('');
+  $('log').innerHTML=(log.length?'':`<tr><td colspan="10" class="no" style="text-align:left">還沒有紀錄。拖動施力點上的手，把箱子抬起來再放開。</td></tr>`)+log.slice(-8).reverse().map(x=>`<tr><td>${x.kind}</td><td>${x.a} cm</td><td>${x.b} cm</td><td>${r1(x.f)} N</td><td>${r1(x.h)} cm</td><td>${r1(x.p)} cm</td><td>${nf(x.w)} J</td><td>${r1(x.t)} 秒</td><td>${x.a>x.b?'✓ 省力':x.a===x.b?'一樣':'費力'}</td><td>${x.a<x.b?'✓ 省時':x.a===x.b?'一樣':'費時'}</td></tr>`).join('');
   const n=log.length, sf=log.filter(x=>x.a>x.b).length, stt=log.filter(x=>x.a<x.b).length;
   $('score').innerHTML=n?`試了 ${n} 次：省力 ${sf} 次，省時 ${stt} 次，兩個都省 0 次${sf&&stt?'。<br>手一樣快的時候，功不會變少，力變小，手移動的距離就變長，所以找不到。':''}`:'';
 }
+// backup: the hand moves on its own at V until the box has risen STEP more, or the bar stops
 function run(){
-  cancelAnimationFrame(raf); S.phase='run'; S.prog=0; S.ang=-amax();
-  const a0=amax(), t=time()*1000, lead=350; let t0=null;
-  const step=now=>{ if(t0===null) t0=now; S.prog=clamp((now-t0-lead)/t,0,1); S.ang=Math.asin(Math.sin(a0)*(2*S.prog-1));   // both ends move at a constant vertical speed
-    if(S.prog<1){ drawStage(); drawWork(); drawTime(); raf=requestAnimationFrame(step); }
-    else { S.phase='done'; log.push({kind:kind(),a:dF(),b:dR(),f:F(),p:path(),w:work(),t:time()}); draw(); drawLog(); } };
-  draw(); raf=requestAnimationFrame(step);
+  if(S.phase==='run'||atEnd()) return;
+  cancelAnimationFrame(raf); clearTimeout(kt); kt=0; hd0=null;
+  const h0=S.h, h1=Math.min(hmax(),h0+STEP), ms=(h1-h0)*dF()/dR()/V*1000, lead=350; let t0=null;
+  S.phase='run'; S.base=h0; draw();
+  const step=now=>{ if(t0===null) t0=now; const q=clamp((now-t0-lead)/ms,0,1); setH(h0+(h1-h0)*q,true);
+    if(q<1){ draw(); raf=requestAnimationFrame(step); } else { setH(h1); commit(); draw(); } };
+  raf=requestAnimationFrame(step);
 }
 for(const w of ['P','R','E']) $('i'+w).oninput=e=>put(w,+e.target.value);
 $('iN').oninput=e=>{S.N=+e.target.value;rest()};
 $('go').onclick=run; $('reset').onclick=rest;
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{[S.P,S.R,S.E]=b.dataset.set.split(',').map(Number);rest()});
-// dragging, shared by both pages: move(handle, x in css px inside the svg)
-function dragger(box,move,key){ let d=null;
-  box.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd'); if(!h) return; d=h.dataset.h; box.setPointerCapture(e.pointerId); e.preventDefault(); const q=box.querySelector(`[data-h="${d}"]`); if(q) q.focus({preventScroll:true});});
-  box.addEventListener('pointermove',e=>{ if(d) move(d,e.clientX-box.getBoundingClientRect().left-box.clientLeft); });
-  ['pointerup','pointercancel'].forEach(n=>box.addEventListener(n,()=>d=null));
-  box.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.hd'), u={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!h||!u) return; e.preventDefault(); key(h.dataset.h,u);}); }
-dragger($('stage'),(h,x)=>{const v=(x-geo.pad)/geo.k,q=Math.round(v/5)*5; if(q!==S[h]) put(h,v);},(h,u)=>nudge(h,u*5));
+// dragging, shared by both pages: move(handle, x, y in css px inside the box); start/end are optional
+function dragger(box,move,key,start,end){ let d=null;
+  const pos=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left-box.clientLeft,e.clientY-r.top-box.clientTop]};
+  box.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd'); if(!h) return; d=h.dataset.h; box.setPointerCapture(e.pointerId); e.preventDefault(); const q=box.querySelector(`[data-h="${d}"]`); if(q) q.focus({preventScroll:true,focusVisible:!window.__ptr}); if(start) start(d,...pos(e));});
+  box.addEventListener('pointermove',e=>{ if(d) move(d,...pos(e)); });
+  ['pointerup','pointercancel'].forEach(n=>box.addEventListener(n,()=>{ if(!d) return; const o=d; d=null; if(end) end(o); }));
+  box.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.hd'), u={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!h||!u) return; e.preventDefault(); key(h.dataset.h,u,e.key);}); }
+// the hand follows the pointer up and down: s = how far it has moved vertically
+const handTo=s=>{ setH(s*dR()/dF()); draw(); };
+dragger($('stage'),
+  (h,x,y)=>{ if(h==='hand'){ if(hd0&&S.phase!=='run') handTo(hd0.s+(opp()?y-hd0.y:hd0.y-y)/geo.k); return; }
+    if(S.phase!=='rest') return; const v=(x-geo.pad)/geo.k,q=Math.round(v/5)*5; if(q!==S[h]) put(h,v); },
+  (h,u,key)=>{ if(h!=='hand'){ nudge(h,u*5); return; } if(S.phase==='run') return;
+    if(opp()&&(key==='ArrowUp'||key==='ArrowDown')) u=-u;      // pressing down moves the hand down
+    if(!kt) S.base=S.h; clearTimeout(kt); handTo(path()+u); kt=setTimeout(()=>{kt=0;commit();draw();},1000); },
+  (h,x,y)=>{ if(h==='hand'){ clearTimeout(kt); kt=0; hd0=S.phase==='run'?null:{y,s:path()}; S.base=S.h; } else lock=geo.k; },
+  h=>{ if(h==='hand'){ if(hd0){ hd0=null; commit(); draw(); } } else { lock=null; draw(); } });
+// a finger on a handle drags it instead of scrolling the page
+$('stage').addEventListener('touchstart',e=>{ if(e.target.closest&&e.target.closest('.hd')) e.preventDefault(); },{passive:false});
 
 /* ================= B: common tools. All forces are vertical, so an arm is the horizontal distance to the fulcrum =================
    view 900 x 400. P fulcrum; E(t), L(t) acting points in the tool's own position (t 0..1 when they can be moved); de, dl = direction of the force (1 down, -1 up);
@@ -311,7 +359,7 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{ if(!
 const FILMS=[['槓桿為什麼能省力？','https://youtu.be/c28Qle39ab4'],['省力，為什麼不能又省時？','https://youtu.be/Zide3sdass0'],['拉大圓還是小圓？輪軸省力或省時','https://youtu.be/Y1tM-1X0KK8'],['定滑輪、動滑輪，哪一個省力？','https://youtu.be/CNpeUCNA71M'],['斜面為什麼比較省力？','https://youtu.be/2dle9gBeFkM']];
 $('links').innerHTML=FILMS.map(([t,u])=>`<a href="${u}">${t}</a>`).join('　');
 drawLog(); tab(location.hash==='#tools'?'tools':'lever');
-window.__lever={S,B,TOOLS,F,path,work,time,put,ok,pts,pick,drawTool,draw,kind,dF,dR};
+window.__lever={S,B,TOOLS,F,path,work,time,put,ok,pts,pick,drawTool,draw,kind,dF,dR,setH,hmax,smax,amax,byFloor,run,commit,rest,log,geo:()=>geo};
 })();
 </script>
 </body>
