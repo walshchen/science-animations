@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>靜電實驗室：摩擦起電、感應起電、接觸起電</title>
-<meta name="description" content="自己動手摩擦、靠近、接觸，看電子往哪裡移動，讓物體帶電。國中理化 摩擦起電、靜電感應、感應起電、接觸起電 互動動畫。">
+<title>靜電實驗室：摩擦起電、感應起電、接觸起電、庫侖定律</title>
+<meta name="description" content="自己動手摩擦、靠近、接觸，看電子往哪裡移動，讓物體帶電；再改變電量和距離，看靜電力變成幾倍。國中理化 摩擦起電、靜電感應、感應起電、接觸起電、庫侖定律 互動動畫。">
 <style>
 :root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
 *{box-sizing:border-box}
@@ -37,6 +37,9 @@ button:disabled{opacity:.45;cursor:default}
 #state{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.5;min-height:3em}
 #goal{font-weight:700}
 .win{color:var(--acc)}
+#qstate{font-size:clamp(18px,1.75vw,20px)}
+.num{display:flex;gap:10px;align-items:center;margin-top:6px}.num button{min-width:44px;padding:8px 0}.num input{flex:1;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:480px){.pair{grid-template-columns:1fr;gap:0}}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .15em}.fr i{display:block;font-style:normal;padding:0 .2em}.fr i+i{border-top:2px solid currentColor}
 label{display:block;font-weight:700}
 input[type=range]{width:100%;height:32px;accent-color:var(--fg)}
 footer{margin-top:24px;font-size:15px}
@@ -47,8 +50,8 @@ footer{margin-top:24px;font-size:15px}
 <body>
 <main>
 <h1>靜電實驗室</h1>
-<p class="lead">三種讓物體帶電的方法。選一種，自己動手，看電子往哪裡移動。</p>
-<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-rub">摩擦起電</button><button id="t-ind">靜電感應、感應起電</button><button id="t-con">接觸起電</button></div>
+<p class="lead">前三個實驗讓物體帶電，最後一個比較靜電力的大小。選一個，自己動手做。</p>
+<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-rub">摩擦起電</button><button id="t-ind">靜電感應、感應起電</button><button id="t-con">接觸起電</button><button id="t-cou">庫侖定律</button></div>
 
 <section id="lab-induction">
 <p class="lead">拖動帶電棒靠近金屬球，看電子往哪裡移動。再用手指碰球（接地），想辦法讓帶電棒移走以後，球還是帶電。</p>
@@ -103,7 +106,25 @@ footer{margin-top:24px;font-size:15px}
 </div>
 </section>
 
-<footer>示意圖，電荷數目不照比例。電子的移動實際上一瞬間就完成，這裡放慢。國中理化　摩擦起電、感應起電、接觸起電。<br>Walsh 老師 製作　<a href="../" style="color:inherit">其他互動動畫</a></footer>
+<section id="lab-coulomb" hidden>
+<p class="lead">改變兩顆球的電量，或拖動乙球改變距離，看靜電力變成原來的幾倍。</p>
+<div class="grid">
+  <div>
+    <div class="stage" id="qstage"></div>
+    <div class="pair"><div class="box qq"><label for="qaR">甲的電量：<span id="qaV"></span></label><div class="num"><button id="qaM" aria-label="甲的電量減少 1 份">−</button><input id="qaR" type="range" min="1" max="10" step="1" value="1"><button id="qaP" aria-label="甲的電量增加 1 份">＋</button></div></div><div class="box qq"><label for="qbR">乙的電量：<span id="qbV"></span></label><div class="num"><button id="qbM" aria-label="乙的電量減少 1 份">−</button><input id="qbR" type="range" min="1" max="10" step="1" value="1"><button id="qbP" aria-label="乙的電量增加 1 份">＋</button></div></div></div>
+    <div class="box"><label for="qdist">兩球的距離：<span id="qdV"></span></label><input id="qdist" type="range" min="1" max="3" step="1" value="1"></div>
+    <div class="row"><button id="qreset">重新開始</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p>電量不變，距離變成 2 倍，靜電力會變成原來的幾倍？</p><div class="row"><button id="qg2" aria-label="二分之一倍"><span class="fr"><i>1</i><i>2</i></span>倍</button><button id="qg4" aria-label="四分之一倍"><span class="fr"><i>1</i><i>4</i></span>倍</button></div><p id="qans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>靜電力變成幾倍</h2><div id="qstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="qgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>「原來」是指兩球都帶 1 份電量，距離 1 倍。圖上 1 個＋代表 1 份電量。1 份是比較用的單位，不是 1 個基本電荷。</p><p>箭頭越長，力越大。力超過 10 倍時，箭頭會放不下，圖上改用另一個比例尺，請看圖中上方的標示。</p><p>兩顆球受到的力永遠一樣大，方向相反。如果其中一顆改帶負電，大小的算法一樣，方向變成互相吸引。</p><p>球比距離小很多時，這個關係才準確。圖上把球畫得比較大。</p></section>
+  </div>
+</div>
+</section>
+
+<footer>示意圖。前三個實驗的電荷數目不照比例，電子的移動實際上一瞬間就完成，這裡放慢。國中理化　摩擦起電、感應起電、接觸起電、庫侖定律。<br>Walsh 老師 製作　<a href="../" style="color:inherit">其他互動動畫</a></footer>
 </main>
 <script>
 (function(){
@@ -432,6 +453,63 @@ const rodMove = (p, d0, d1, t, d) => mv('#' + p + '-rod', ...ROFF(d0), ...ROFF(d
 const SOILE = [[715,802],[850,800],[694,834],[872,834]];
 const soilE = (id, hidden = true) => SOILE.map(([x, y], k) => eDot(id + k, x, y, 12, hidden)).join('');
 
+/* coul-kit.js — 電量、庫侖定律 drawings (inline after fric-kit.js). */
+/* ----- NT$1 coin: copper disc, raised rim, inner bead ring ----- */
+const C_COIN = '#6B4B2C', C_COIN2 = '#C08A54';
+const coin = (cx, cy, R) => ci(cx, cy, R, C_FG, 4, C_COIN) + ci(cx, cy, f1(0.87*R), C_COIN2, 3) + ci(cx, cy, f1(0.78*R), C_COIN2, 4, 'none', 'stroke-dasharray="1 8" stroke-linecap="round"') + stx(cx, cy + 0.27*R, '1', f1(1.02*R), C_FG, 'middle') + stx(cx, cy + 0.62*R, '圓', f1(0.3*R), C_FG, 'middle');
+const halfCoin = (id, cx, cy, R) => `<defs><clipPath id="${id}-cp"><path d="M${cx - R - 6},${cy - R - 6} H${cx} l12,${f1(0.5*R)} l-20,${f1(0.5*R)} l18,${f1(0.5*R)} l-10,${f1(0.5*R + 12)} H${cx - R - 6} Z"/></clipPath></defs><g clip-path="url(#${id}-cp)">${coin(cx, cy, R)}</g>` + pa(`M${cx},${cy - R} l12,${f1(0.5*R)} l-20,${f1(0.5*R)} l18,${f1(0.5*R)} l-10,${f1(0.5*R)}`, C_FG, 4);
+/* ----- metre stick and 1 kg weight ----- */
+const metre = (x, y, w) => rc(x, y, w, 62, 5, C_FG, 4, '#4A3A24') + Array.from({ length: 41 }, (_, i) => ln(f1(x + 12 + i*(w - 24)/40), y, f1(x + 12 + i*(w - 24)/40), y + (i % 10 ? (i % 5 ? 14 : 22) : 32), C_FG, i % 10 ? 2 : 3)).join('');
+const weight = (cx, base) => rc(cx - 24, base - 208, 48, 26, 12, C_FG, 4, BODY) + pa(`M${cx - 13},${base - 182} V${base - 166} H${cx + 13} V${base - 182}`, C_FG, 4, BODY) + pa(`M${cx - 72},${base} V${base - 144} Q${cx - 72},${base - 166} ${cx - 48},${base - 166} H${cx + 48} Q${cx + 72},${base - 166} ${cx + 72},${base - 144} V${base} Z`, C_FG, 5, BODY) + ln(cx - 72, base - 16, cx + 72, base - 16, C_PEB, 3) + stx(cx, base - 62, '1 kg', 50, C_FG, 'middle');
+/* ----- small metal ball on an insulating stand (tip of the stand under the ball) ----- */
+const BR = 46;                                                                                             // ball radius
+const ballStand = (p, x, y, gy, R = BR) => rc(x - 8, y + R - 4, 16, gy - y - R - 14, 4, C_FG, 4, '#3A3833') + pa(`M${x - 16},${gy - 20} h32 l6,-0 q30,4 32,20 h-108 q2,-16 32,-20 Z`, C_FG, 4, BODY) + ballSVG(p, x, y, R);
+// parts of charge: n = 1..4 marks of one sign placed well apart on the ball
+const PART = { 1: [[0,0]], 2: [[-0.38,0],[0.38,0]], 3: [[0,-0.42],[-0.42,0.3],[0.42,0.3]], 4: [[-0.36,-0.36],[0.36,-0.36],[-0.36,0.36],[0.36,0.36]] };
+const parts = (p, x, y, n, sign = 1, R = BR, hidden = false, i0 = 0) => PART[n].map(([u, v], k) => k < i0 ? '' : sign > 0 ? g(p + k, plusM(x + u*R, y + v*R, 0.24*R, f1(0.1*R)), hidden) : eDot(p + k, x + u*R, y + v*R, 0.24*R, hidden)).join('');
+// distance between two ball centres: thin drop lines + double arrow + text
+const distD = (x0, x1, y) => { const h = 16; return `M${f1(x0)},${y} H${f1(x1)} M${f1(x0 + h)},${y - 10} L${f1(x0)},${y} L${f1(x0 + h)},${y + 10} M${f1(x1 - h)},${y - 10} L${f1(x1)},${y} L${f1(x1 - h)},${y + 10}`; };
+const dist = (id, x0, x1, y, yb, s0, hidden = false, fs = 48) => g(id, `<line id="${id}-a" x1="${x0}" y1="${yb}" x2="${x0}" y2="${y + 18}" stroke="${C_NOTE}" stroke-width="3" ${DASH}/><line id="${id}-b" x1="${x1}" y1="${yb}" x2="${x1}" y2="${y + 18}" stroke="${C_NOTE}" stroke-width="3" ${DASH}/><path id="${id}-d" d="${distD(x0, x1, y)}" stroke="${C_FG}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g id="${id}-m" transform="translate(${f1((x0 + x1)/2)},${y - 22})">${stx(0, 0, s0, fs, C_FG, 'middle')}</g>`, hidden);
+// force arrow drawn from the ball centre line: from (x, y) with signed length L; always a visible head
+const FHL = L => Math.min(26, Math.max(12, Math.abs(L)*0.45));
+const fD = (x, y, L) => arrowPath(f1(x), y, f1(x + L), y, FHL(L));
+const force = (id, x, y, L, w = 10, hidden = true) => g(id, `<path id="${id}-p" d="${fD(x, y, L)}" stroke="${C_FG}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, hidden);
+const fSet = (id, x, y, L) => ({ ['#' + id + '-p']: { d: fD(x, y, L) } });
+/* ----- Coulomb's torsion balance. Side view: glass cylinder, lid, long tube with the fibre, torsion head; lever seen at angle th (0 = along the view plane) ----- */
+const TB = { cx: 300, lid: 430, base: 780, w: 380, top: 200, ly: 610, arm: 130, r: 19 };
+const tbLever = th => { const c0 = Math.cos(th*RAD); return { bx: TB.cx - TB.arm*c0, vx: TB.cx + TB.arm*0.82*c0 }; };
+const tbSide = (p, th = 0) => { const L = TB.cx - TB.w/2, R = TB.cx + TB.w/2, q = tbLever(th);
+  return rc(L - 26, TB.base, TB.w + 52, 24, 6, C_FG, 4, BODY) + pa(`M${L},${TB.lid + 8} V${TB.base} M${R},${TB.lid + 8} V${TB.base}`, C_FG, 4) + pa(`M${L + 16},${TB.lid + 40} V${TB.base - 60}`, C_FG, 3, 'none', 'stroke-opacity="0.5"') +
+    `<ellipse cx="${TB.cx}" cy="${TB.ly}" rx="${TB.w/2}" ry="24" fill="none" stroke="${C_PEB}" stroke-width="3" stroke-dasharray="3 12"/>` +
+    rc(TB.cx - 20, TB.top + 40, 40, TB.lid - TB.top - 44, 4, C_FG, 4) + rc(TB.cx - 34, TB.top + 18, 68, 26, 6, C_FG, 4, BODY) + rc(TB.cx - 14, TB.top - 6, 28, 24, 6, C_FG, 4, C_NECK) +
+    ln(TB.cx, TB.top + 44, TB.cx, TB.ly, C_NOTE, 3) + rc(L - 14, TB.lid - 6, TB.w + 28, 18, 5, C_FG, 4, BODY) +
+    `<line id="${p}-lv" x1="${f1(q.bx)}" y1="${TB.ly}" x2="${f1(q.vx)}" y2="${TB.ly}" stroke="${C_FG}" stroke-width="7" stroke-linecap="round"/><rect id="${p}-vn" x="${f1(q.vx - 5)}" y="${TB.ly - 20}" width="10" height="40" fill="${C_NOTE}"/>` + ci(TB.cx, TB.ly, 7, C_FG, 3, C_FG) +
+    `<g id="${p}-mb" transform="translate(${f1(q.bx)},${TB.ly})">${ci(0, 0, TB.r, C_FG, 4, C_NECK) + plusM(0, 0, 9, 4)}</g>`; };
+// fixed ball: comes in through a hole in the lid on an insulating rod, stands beside the lever ball
+const tbFix = (p, x) => g(p, ln(x, TB.lid - 70, x, TB.ly - TB.r, C_FG, 7) + ci(x, TB.ly, TB.r, C_FG, 4, C_NECK) + plusM(x, TB.ly, 9, 4), true);
+const tbSideSet = (p, th) => { const q = tbLever(th); return { ['#' + p + '-lv']: { x1: f1(q.bx), x2: f1(q.vx) }, ['#' + p + '-vn']: { x: f1(q.vx - 5) }, ['#' + p + '-mb']: { transform: `translate(${f1(q.bx)},${TB.ly})` } }; };
+// top view, lever turns about its middle (cx, cy)
+const tbTop = (p, cx, cy, R, th = 0) => ci(cx, cy, R, C_FG, 5) + Array.from({ length: 72 }, (_, i) => { const a = i*5*RAD, r0 = R - (i % 6 ? 10 : 20); return ln(f1(cx + r0*Math.cos(a)), f1(cy + r0*Math.sin(a)), f1(cx + (R - 3)*Math.cos(a)), f1(cy + (R - 3)*Math.sin(a)), C_NOTE, 2); }).join('') +
+  `<g id="${p}-tv" transform="rotate(${-th} ${cx} ${cy})">` + ln(cx - 0.68*R, cy, cx + 0.56*R, cy, C_FG, 7) + rc(cx + 0.54*R, cy - 5, 34, 10, 2, C_NOTE, 0, C_NOTE) + `</g>` + ci(cx, cy, 8, C_FG, 3, C_FG) + `<g id="${p}-tb" transform="translate(${tbPt(cx, cy, R, th).map(f1).join(',')})">` + ci(0, 0, 24, C_FG, 4, C_NECK) + plusM(0, 0, 12, 5) + `</g>`;
+function tbPt(cx, cy, R, th){ return [cx - 0.68*R*Math.cos(th*RAD), cy + 0.68*R*Math.sin(th*RAD)]; }       // th grows towards the viewer (down in the top view)
+const tbTopSet = (p, cx, cy, R, th) => ({ ['#' + p + '-tv']: { transform: `rotate(${(-th).toFixed(2)} ${cx} ${cy})` }, ['#' + p + '-tb']: { transform: `translate(${tbPt(cx, cy, R, th).map(f1).join(',')})` } });
+/* ----- numbers: powers, subscripts, stacked fractions (SVG text) ----- */
+const pw = (e, tail = '') => `10<tspan dy="-0.6em" font-size="62%">${e}</tspan><tspan dy="0.372em">${tail}</tspan>`;
+const sq = (b, tail = '') => `${b}<tspan dy="-0.6em" font-size="62%">2</tspan><tspan dy="0.372em">${tail}</tspan>`;
+const sbS = (b, n, tail = '') => `${b}<tspan dy="0.3em" font-size="62%">${n}</tspan><tspan dy="-0.186em">${tail}</tspan>`;
+const E19 = pw('−19');
+const frac = (cx, y, n, d, fs, w) => stx(cx, y - 0.24*fs, n, fs, C_FG, 'middle') + ln(cx - w/2, y, cx + w/2, y, C_FG, 5) + stx(cx, y + 1.02*fs, d, fs, C_FG, 'middle');     // y = the fraction bar
+/* ----- extra electrons on a balloon ----- */
+const EP6 = [[-0.7,-0.34],[-0.8,0.06],[-0.68,0.46],[-0.36,-0.56],[-0.42,-0.1],[-0.32,0.34]];
+const balE = (id, cx, cy, R, n, hidden = false) => EP6.slice(0, n).map(([x, y], k) => eDot(id + k, cx + x*R, cy + y*R, 0.1*R, hidden)).join('');
+/* ----- parts of charge in a column, so that the links between two balls stay apart ----- */
+const PV = { 1: [[0,0]], 2: [[0,-0.42],[0,0.42]], 3: [[0,-0.6],[0,0],[0,0.6]], 4: [[-0.36,-0.36],[0.36,-0.36],[-0.36,0.36],[0.36,0.36]] };
+const partsV = (id, x, y, n, R, hidden = false, sign = 1) => g(id, PV[n].map(([u, v]) => sign > 0 ? plusM(x + u*R, y + v*R, 0.2*R, f1(0.085*R)) : eDot('', x + u*R, y + v*R, 0.22*R)).join(''), hidden);
+/* ----- a ball pair whose right ball moves: right group drawn at x = 0 ----- */
+const pairB = (p, x, inner) => `<g id="${p}" transform="translate(${x},0)">${inner}</g>`;
+const distSet = (id, x0, x1, y) => ({ ['#' + id + '-d']: { d: distD(x0, x1, y) }, ['#' + id + '-b']: { x1: f1(x1), x2: f1(x1) }, ['#' + id + '-m']: { transform: `translate(${f1((x0 + x1)/2)},${y - 22})` } });
+const easeC = u => u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+
 const FAR = -330, S = { sign: -1, d: 0, touch: false, Q: 0, k: 0, log: [] };   // d 0..1 = how close; Q = net charge of the ball (units); k = charges separated at each end
 const W = 1040, rod = () => S.sign < 0 ? ruler(1, 300) : glassRod(1, 300);
 $('stage').innerHTML = `<svg viewBox="-130 172 ${W} 690" role="img" aria-label="金屬球用棉線吊著，左邊是帶電體，右邊的人可以用手指碰球">` + groundSVG(-130, 910, GY, 92, -130, 130) + standR(190, 212, HX, GY) + pend('b', HX, HY, LP, RB, '<g id="tks"></g>', 0) +
@@ -597,8 +675,45 @@ const goals = (id, list, extra) => { $(id).innerHTML = list.map(([ok, s]) => `<d
   resetC(-1);
 })();
 
+/* ===== 庫侖定律 ===== */
+(function(){
+  const XA = 367, D1 = 150, Y = 300, GR = 560, R = 46, U = 30, W0 = 1190, MAX = 10, GAP = 14, won = {}; let a = 1, b = 1, d = 1, x = D1, L = U, guess = 0, tried = false, raf = 0, last = 0, drag = null, sc = 1;
+  const PQ = { ...PV, 5: [[-.45,-.45],[.45,-.45],[0,0],[-.45,.45],[.45,.45]], 6: [-.3,.3].flatMap(u => [-.5,0,.5].map(v => [u, v])), 7: [[-.25,-.5],[.25,-.5],[-.5,0],[0,0],[.5,0],[-.25,.5],[.25,.5]], 8: [[-.4,-.5],[0,-.5],[.4,-.5],[-.25,0],[.25,0],[-.4,.5],[0,.5],[.4,.5]], 9: [-.45,0,.45].flatMap(v => [-.45,0,.45].map(u => [u, v])), 10: [[-.4,-.5],[0,-.5],[.4,-.5],[-.6,0],[-.2,0],[.2,0],[.6,0],[-.4,.5],[0,.5],[.4,.5]] };
+  const marksQ = (x0, n) => PQ[n].map(([u, v]) => plusM(x0 + u*R, Y + v*R, (n > 4 ? 0.14 : 0.2)*R, n > 4 ? 3 : 4)).join('');
+  $('qstage').innerHTML = `<svg viewBox="0 36 ${W0} 654" role="img" aria-label="甲、乙兩顆帶正電的小球放在絕緣座上，箭頭表示各自受到的排斥力">` + tableLn(30, 1160, GR) + ballStand('qA', XA, Y, GR, R) + '<g id="qAp"></g><g id="qB">' + ballStand('qBb', 0, Y, GR, R) + '<g id="qBp"></g>' + stx(0, Y - 70, '乙', 48, C_FG, 'middle') + `<rect x="-60" y="${Y - 60}" width="120" height="${GR - Y + 60}" fill="transparent"/></g>` + stx(XA, Y - 70, '甲', 48, C_FG, 'middle') +
+    dist('qd', XA, XA + D1, 480, Y + R, '', false) + `<text id="qdt" y="458" font-size="42" text-anchor="middle" fill="${C_FG}"></text>` + force('qfa', XA - R - 6, Y, -U, 10, false) + force('qfb', XA + D1 + R + 6, Y, U, 10, false) + `<text id="qft" x="60" y="102" font-size="50" fill="${C_FG}"></text><g id="qsc" transform="translate(0,-48)"><rect id="qscb" x="764" y="102" width="400" height="66" rx="8" fill="none" stroke="${C_FG}" stroke-width="3" opacity="0"/>${pa(arrowPath(780, 134, 780 + U, 134, 13), C_FG, 6)}<text id="qsct" x="826" y="150" font-size="42" fill="${C_FG}"></text><text id="qscn" x="1164" y="212" font-size="36" text-anchor="end" fill="${C_NOTE}"></text></g>` + stx(XA, 632, '絕緣座', 38, C_NOTE, 'middle') + stx(1170, 676, 'Walsh 老師 製作', 24, C_DIM, 'end') + '</svg>';
+  const sv = $('qstage').firstChild; $('qB').setAttribute('class', 'dragme');
+  const set = o => { for (const q in o) for (const k in o[q]) { const e = sv.querySelector(q); if (e) e.setAttribute(k, o[q][k]); } };
+  const gcd = (m, n) => n ? gcd(n, m % n) : m, times = () => { const n = a*b, m = d*d, k = gcd(n, m); return [n/k, m/k]; };
+  const fh = (n, m) => m === 1 ? `${n}` : `<span class="fr"><i>${n}</i><i>${m}</i></span>`;
+  function draw(){ $('qB').setAttribute('transform', `translate(${f1(XA + x)},0)`); $('qdt').setAttribute('x', f1(XA + x/2)); set({ ...distSet('qd', XA, XA + x, 480), ...fSet('qfa', XA - R - GAP, Y, -L), ...fSet('qfb', XA + x + R + GAP, Y, L) }); }
+  function frameQ(now){ const dt = cl((now - last)/1000, 0, 0.05), f = RED ? 1 : 1 - Math.exp(-8*dt), xT = d*D1, LT = U*a*b/d/d/sc; last = now; x += (xT - x)*f; L += (LT - L)*f; const more = Math.abs(xT - x) > 0.2 || Math.abs(LT - L) > 0.05; if (!more){ x = xT; L = LT; } draw(); raf = more ? requestAnimationFrame(frameQ) : 0; }
+  function wakeQ(){ if (!raf){ last = performance.now(); raf = requestAnimationFrame(frameQ); } }
+  const dec = (n, m) => m === 1 ? `${n}` : n < m ? '' : (n*100 % m ? '約 ' + (n/m).toFixed(1) : `${n/m}`);
+  function upd(){ const [n, m] = times(), s2 = n/m > 10 ? 10 : 1; if (s2 !== sc){ sc = s2; L = U*a*b/d/d/sc; } $('qscb').setAttribute('opacity', sc > 1 ? 1 : 0); $('qscn').textContent = sc > 1 ? '力太大，箭頭改用新的比例尺' : ''; $('qsct').textContent = `代表 ${sc} 倍的力`;
+    $('qAp').innerHTML = marksQ(XA, a); $('qBp').innerHTML = marksQ(0, b);
+    $('qaV').textContent = a + ' 份'; $('qbV').textContent = b + ' 份'; $('qdt').textContent = d + ' 倍'; $('qdV').textContent = `原來的 ${d} 倍`; $('qdist').value = d; $('qaR').value = a; $('qbR').value = b;
+    $('qaM').disabled = a <= 1; $('qbM').disabled = b <= 1; $('qaP').disabled = a >= MAX; $('qbP').disabled = b >= MAX;
+    $('qft').textContent = `排斥力：${dec(n, m) || n + '/' + m} 倍`;
+    $('qstate').innerHTML = `電量：${a} × ${b} ＝ ${a*b} → 力乘以 ${a*b}<br>距離：${d} × ${d} ＝ ${d*d} → 力除以 ${d*d}<br>靜電力是原來的 ${fh(n, m)} 倍${m > 1 && n > m ? `（${dec(n, m)} 倍）` : ''}`;
+    if (n === 6 && m === 1) won.six = true; if (a*b === 1 && d === 3) won.nine = true; if (d > 1 && a*b === d*d) won.same = true; if (a*b === 1 && d === 2) tried = true;
+    press(['qg2', 'qg4'], guess === 2 ? 'qg2' : guess === 4 ? 'qg4' : '');
+    $('qans').innerHTML = !guess ? '' : !tried ? '把兩球都留在 1 份電量，距離改成 2 倍看看。' : guess === 4 ? `猜對了：2 × 2 ＝ 4，力除以 4，剩下 ${fh(1, 4)}。` : `再想想：要看距離的平方。2 × 2 ＝ 4，力除以 4，剩下 ${fh(1, 4)}。`;
+    goals('qgoal', [[won.six, '讓靜電力變成 6 倍'], [won.nine, `不改電量，讓靜電力變成 ${fh(1, 9)}`], [won.same, '電量和距離都改變，靜電力卻和原來一樣大']], won.six && won.nine && won.same ? '兩個電量的乘積和距離的平方一樣大時，力就和原來一樣大。' : ''); wakeQ(); }
+  const setD = v => { d = cl(Math.round(v), 1, 3); upd(); };
+  $('qaM').onclick = () => { a = cl(a - 1, 1, MAX); upd(); }; $('qaP').onclick = () => { a = cl(a + 1, 1, MAX); upd(); }; $('qbM').onclick = () => { b = cl(b - 1, 1, MAX); upd(); }; $('qbP').onclick = () => { b = cl(b + 1, 1, MAX); upd(); };
+  $('qaR').oninput = e => { a = +e.target.value; upd(); }; $('qbR').oninput = e => { b = +e.target.value; upd(); };
+  $('qdist').oninput = e => setD(+e.target.value); $('qg2').onclick = () => { guess = 2; upd(); }; $('qg4').onclick = () => { guess = 4; upd(); };
+  $('qreset').onclick = () => { a = b = d = 1; guess = 0; tried = false; upd(); };
+  const ux = e => { const r = sv.getBoundingClientRect(); return (e.clientX - r.left)*W0/r.width; };
+  $('qB').addEventListener('pointerdown', e => { drag = ux(e) - XA - d*D1; $('qB').setPointerCapture(e.pointerId); });
+  $('qB').addEventListener('pointermove', e => { if (drag !== null){ const v = cl(Math.round((ux(e) - drag - XA)/D1), 1, 3); if (v !== d) setD(v); } });
+  ['pointerup', 'pointercancel'].forEach(n => $('qB').addEventListener(n, () => drag = null));
+  upd(); draw();
+})();
+
 /* ===== tabs ===== */
-(function(){ const T = { rub: 't-rub', induction: 't-ind', contact: 't-con' };
+(function(){ const T = { rub: 't-rub', induction: 't-ind', contact: 't-con', coulomb: 't-cou' };
   const go = (k, push) => { if (!T[k]) k = 'induction'; for (const q in T){ $('lab-' + q).hidden = q !== k; $(T[q]).setAttribute('aria-pressed', q === k); } if (push) history.replaceState(null, '', '#' + k); };
   for (const q in T) $(T[q]).onclick = () => go(q, true);
   addEventListener('hashchange', () => go(location.hash.slice(1))); go(location.hash.slice(1)); })();
