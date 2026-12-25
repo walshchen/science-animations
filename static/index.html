@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>靜電實驗室：靜電感應與感應起電</title>
+<meta name="description" content="拖動帶電棒、用手指接地，看金屬球裡的電子往哪裡走，最後讓球帶電。國中理化 靜電感應、感應起電 互動動畫。">
+<style>
+:root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:62ch}
+.lead,footer{color:var(--note)}
+button{font:inherit;font-weight:700;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.row>span{color:var(--note)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{border:2px solid var(--line);border-radius:10px;background:#151514;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage svg{display:block;width:100%}
+svg text{font-family:inherit;font-weight:700}
+#rod{cursor:grab;touch-action:none}#rod:active{cursor:grabbing}
+.tk{transition:transform .7s ease-in-out,opacity .35s}
+.box{background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.box ul,.box ol{margin:0;padding-left:1.3em}
+#state{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.5;min-height:3em}
+#goal{font-weight:700}
+.win{color:var(--acc)}
+label{display:block;font-weight:700}
+input[type=range]{width:100%;height:32px;accent-color:var(--fg)}
+footer{margin-top:24px;font-size:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tk{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>靜電實驗室</h1>
+<p class="lead">拖動帶電棒靠近金屬球，看電子往哪裡移動。再用手指碰球（接地），想辦法讓帶電棒移走以後，球還是帶電。</p>
+<div class="row"><span>帶電體</span><button id="bN">塑膠尺（帶負電）</button><button id="bP">玻璃棒（帶正電）</button></div>
+<div class="grid">
+  <div>
+    <div class="stage" id="stage"></div>
+    <div class="box" style="margin-top:12px"><label for="dist">帶電體的位置（右邊最靠近球）</label><input id="dist" type="range" min="0" max="100" value="0"></div>
+    <div class="row"><button id="hand" aria-pressed="false">手指碰球（接地）</button><button id="reset">重新開始</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>現在的球</h2><div id="state" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="goal"></div></section>
+    <section class="box"><h2>你做過的步驟</h2><ol id="log"></ol></section>
+    <section class="box"><h2>圖例</h2><svg id="leg" viewBox="0 0 520 170" role="img" aria-label="紅色加號：缺少電子，帶正電。藍色減號：多出電子，帶負電。空白：正負電荷一樣多"></svg></section>
+  </div>
+</div>
+<footer>示意圖，電荷數目不照比例。電子的移動實際上一瞬間就完成，這裡放慢。國中理化　靜電感應、感應起電。<br>Walsh 老師 製作　<a href="../" style="color:inherit">其他互動動畫</a></footer>
+</main>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+/* series-kit.js — shared look for textbook series, 國中 and 高中 (single-file mode). Proven in 5-2 熱量／比熱, 功與熱, 核能.
+   Unit kits that build on this one (inline them right after common.js): nuclear-kit.js, energy-kit.js.
+   Copy to <project>/src/common.js for EVERY film of the series (same file, do not redraw the apparatus), then
+   set UNIT below. The template needs  __INLINE:common.js__  and  __INLINE:scenes.js__  (templates/series-template.html.tpl).
+   Names declared here must not be declared again in scenes.js. */
+const UNIT = '國中理化　第 4 章 基本的靜電現象與電路';
+const C_FG = '#F2F0EA', C_DIM = '#8E8B83', C_ACC = '#FF7A1A', C_LINE = '#3C3B38',
+      C_BLUE = '#6FC3FF', C_RED = '#FF7088', C_YEL = '#F5C542', C_GRN = '#7BD389', C_PUR = '#C9A8FF';
+const sb = s => `<span class="sb">${s}</span>`;
+const txt = (id, x, y, html, st = '') => `<div class="abs h" id="${id}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+// every frame: title (left-top), source chip under it, optional view tag
+function head(title, view){
+  return `<div class="title">${title}</div><div class="chip">${UNIT}</div>` +
+         (view ? `<div class="tag" style="left:60px;top:190px;font-size:40px;line-height:46px;color:#C9C5BB;border-color:#C9C5BB">${view}</div>` : '');
+}
+// playback-state tag, fixed top-right (right edge x 1840, top 84)
+const pbTag = (id, label, pause) => `<div class="pb h" id="${id}">${pause ? '<span class="pz"></span><span class="pz"></span>' : ''}${label}</div>`;
+// 5-second countdown big digits at (x,y); call cdAnim(id, t0)
+const countdown = (id, x, y) => [5,4,3,2,1].map(n => `<div class="abs h" id="${id}${n}" style="left:${x}px;top:${y}px;width:200px;text-align:center;font-size:120px;color:${C_DIM}">${n}</div>`).join('');
+function cdAnim(id, t0){ [5,4,3,2,1].forEach((n, i) => { tl.set('#'+id+n, {opacity:1}, t0 + i); tl.set('#'+id+n, {opacity:0}, t0 + i + 1); }); }
+// closing credits block (put in the last scene)
+const credits = id => txt(id, 60, 790,
+  `教材範圍：${UNIT}<br>本片為教學解說用，圖形皆重新繪製；標示「示意圖」處未依實際比例。`,
+  `font-size:28px;line-height:1.45;color:${C_DIM};white-space:normal;width:1500px`);
+// vertical/any arrow as one stroked path (for attr d updates)
+const arrowPath = (x1, y1, x2, y2, hl = 18) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), p = s => `${(x2 - hl*Math.cos(a+s)).toFixed(1)},${(y2 - hl*Math.sin(a+s)).toFixed(1)}`;
+  return `M${x1},${y1} L${x2},${y2} M${p(-0.45)} L${x2},${y2} L${p(0.45)}`;
+};
+// option cards row: opts = [['A','text'],...]; mark with opMark(id,L,'✓'|'×',t)
+function optCards(id, opts, x0, y, w = 400, h = 130, gap = 30){
+  return opts.map(([L, t], i) => `<div class="abs h" id="${id}${L}" style="left:${x0 + i*(w+gap)}px;top:${y}px;width:${w}px;height:${h}px;border:3px solid ${C_LINE};border-radius:12px;padding:14px 18px;white-space:normal;font-size:40px;line-height:1.3">(${L}) ${t}<span id="${id}${L}m" style="position:absolute;right:14px;top:6px;font-size:56px;opacity:0"></span></div>`).join('');
+}
+
+/* ===== heat kit: one look for the whole series. Every function returns an SVG string (put inside svg(...)); all ids are yours. ===== */
+const C_TEAL = '#4FD1B5', FONT = 'font-family="GenSekiGothic"';
+const f1 = v => (+v).toFixed(1);
+const stx = (x, y, s, fs, col = C_FG, anc = 'start', ex = '') => `<text x="${x}" y="${y}" font-size="${fs}" fill="${col}" text-anchor="${anc}" ${FONT} ${ex}>${s}</text>`;
+const ln = (x1, y1, x2, y2, col = C_FG, w = 4, ex = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${ex}/>`;
+const pa = (d, col = C_FG, w = 5, fill = 'none', ex = '') => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const g = (id, inner, hidden = true) => `<g id="${id}"${hidden ? ' style="opacity:0"' : ''}>${inner}</g>`;
+const DASH = 'stroke-dasharray="10 9"';
+// deterministic frame-by-frame update: fn(u) -> { selector: {attrs} }, u linear 0..1
+function frames(t0, dur, fn, fps = 30){ const n = Math.ceil(dur * fps); for (let i = 0; i <= n; i++){ const o = fn(i / n); for (const k in o) tl.set(k, { attr: o[k] }, t0 + dur * i / n); } }
+// number read-out, deterministic: fn(u) -> string
+function readout(sel, t0, dur, fn, fps = 10){ const n = Math.ceil(dur * fps); for (let i = 0; i <= n; i++) tl.set(sel, { textContent: fn(i / n) }, t0 + dur * i / n); }
+// beaker: cx = centre, base = bottom y, w/h = inner size, lv = 0..1 fill; water is neutral line-art (surface line + faint fill)
+function beaker(id, cx, base, w, h, lv, col = C_FG){
+  const L = cx - w/2, R = cx + w/2, T0 = base - h, s = base - h*lv;
+  return `<g id="${id}"><rect id="${id}-w" x="${L}" y="${f1(s)}" width="${w}" height="${f1(h*lv)}" fill="${col}" fill-opacity="0.14"/><line id="${id}-s" x1="${L}" x2="${R}" y1="${f1(s)}" y2="${f1(s)}" stroke="${col}" stroke-width="3"/>` +
+    pa(`M${L-14},${T0-10} L${L},${T0+6} V${base} H${R} V${T0+6} L${R+14},${T0-10}`) + `</g>`;
+}
+// electric hot plate, top surface at y; the heating line is yellow
+const hotplate = (id, cx, y, w) => `<g id="${id}">${ln(cx-w/2+16, y+5, cx+w/2-16, y+5, C_YEL, 8)}<rect x="${cx-w/2}" y="${y+10}" width="${w}" height="46" rx="8" fill="#2A2927" stroke="${C_FG}" stroke-width="4"/><circle cx="${cx+w/2-34}" cy="${y+33}" r="10" fill="none" stroke="${C_FG}" stroke-width="3"/></g>`;
+// thermometer: tube top y0, scale length len for Tmin..Tmax, bulb below; col = C_RED / C_BLUE / C_FG. Read-out text id = id+'-n'
+const thY = (o, T0) => o.y + 14 + o.len * (1 - (T0 - o.min) / (o.max - o.min));
+function thermoH(id, o, T0){ // o = {x, y, len, min, max, col, step(label step), fs}
+  const b = o.y + 14 + o.len + 34; let k = '';
+  if (o.step) for (let t = o.min; t <= o.max + 1e-6; t += o.step) k += ln(o.x-14, thY(o,t), o.x-30, thY(o,t), C_FG, 3) + stx(o.x-38, thY(o,t)+12, t, o.fs || 32, C_FG, 'end');
+  return `<g id="${id}">${k}<rect x="${o.x-12}" y="${o.y}" width="24" height="${b-o.y}" rx="12" fill="#121212" stroke="${C_FG}" stroke-width="4"/><circle cx="${o.x}" cy="${b}" r="22" fill="${o.col}" stroke="${C_FG}" stroke-width="4"/><rect id="${id}-c" x="${o.x-6}" y="${f1(thY(o,T0))}" width="12" height="${f1(b-thY(o,T0))}" fill="${o.col}"/></g>`;
+}
+const thSet = (id, o, T0) => ({ ['#'+id+'-c']: { y: f1(thY(o,T0)), height: f1(o.y + 14 + o.len + 34 - thY(o,T0)) } });   // use inside frames()
+// heat arrow (always yellow, solid, variable thickness); w <= 1 draws nothing. attrs for <path id fill=C_YEL>
+function heatD(x1, y1, x2, y2, w){ if (w <= 1) return 'M0,0'; const a = Math.atan2(y2-y1, x2-x1), L = Math.hypot(x2-x1, y2-y1), hl = Math.min(L*0.5, w*1.5+14), hw = w*0.95+8, c0 = Math.cos(a), s0 = Math.sin(a);
+  return 'M' + [[0,-w/2],[L-hl,-w/2],[L-hl,-hw],[L,0],[L-hl,hw],[L-hl,w/2],[0,w/2]].map(([u,v]) => f1(x1+u*c0-v*s0)+','+f1(y1+u*s0+v*c0)).join(' L') + 'Z'; }
+const heatArrow = (id, x1, y1, x2, y2, w, hidden = true) => `<path id="${id}" d="${heatD(x1,y1,x2,y2,w)}" fill="${C_YEL}"${hidden ? ' style="opacity:0"' : ''}/>`;
+// graph: o = {x0,y0 (origin px), w,h, xmin,xmax,ymin,ymax, xt:[ticks], yt:[ticks], xl, yl}; px(o,v), py(o,v). Axis groups: id-x, id-y (light them up separately)
+const px = (o, v) => o.x0 + o.w * (v - (o.xmin||0)) / (o.xmax - (o.xmin||0)), py = (o, v) => o.y0 - o.h * (v - (o.ymin||0)) / (o.ymax - (o.ymin||0));
+function axes(id, o, hidden = true){
+  return g(id+'-x', pa(arrowPath(o.x0, o.y0, o.x0+o.w+40, o.y0, 16), C_FG, 4) + (o.xt||[]).map(t => ln(px(o,t), o.y0, px(o,t), o.y0+10, C_FG, 3) + stx(px(o,t), o.y0+46, t, 34, C_FG, 'middle')).join('') + stx(o.x0+o.w+40, o.y0+92, o.xl, 38, C_FG, 'end'), hidden) +
+         g(id+'-y', pa(arrowPath(o.x0, o.y0, o.x0, o.y0-o.h-40, 16), C_FG, 4) + (o.yt||[]).map(t => ln(o.x0-10, py(o,t), o.x0, py(o,t), C_FG, 3) + stx(o.x0-18, py(o,t)+12, t, 34, C_FG, 'end')).join('') + stx(o.x0-20, o.y0-o.h-58, o.yl, 38, C_FG, 'start'), hidden);
+}
+const curveD = (o, fn, a, b, n = 60) => 'M' + Array.from({length: n+1}, (_, i) => { const v = a + (b-a)*i/n; return f1(px(o,v))+','+f1(py(o,fn(v))); }).join(' L');
+// draw a path on from t0 (needs pathLength="1" and stroke-dasharray="1 1" stroke-dashoffset="1"); for dashed lines reveal with a clipPath instead
+const drawOn = (sel, t0, dur, ease = 'none') => tl.fromTo(sel, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: dur, ease }, t0);
+
+/* ===== materials, marks, scene joins ===== */
+const BG = '#121212', C_OFF = '#5A5853', C_SAND = '#D9A86C';
+// fixed line styles per material (use in graphs AFTER the answer is known; quiz lines are all plain white)
+const GLY_DASH = 'stroke-dasharray="26 12"', FE_DASH = 'stroke-dasharray="10 9"', SAND_DASH = 'stroke-dasharray="3 13" stroke-linecap="round"';
+const E = s => D.scene[s][1];
+const CHK = (x, y, s = 1, col = C_GRN) => pa(`M${x},${y} l${14*s},${16*s} l${28*s},${-34*s}`, col, 8);
+const CRS = (x, y, r = 22, col = C_FG) => pa(`M${x-r},${y-r} L${x+r},${y+r} M${x+r},${y-r} L${x-r},${y+r}`, col, 9);
+const st = (id, x, y, s, fs, col = C_FG, anc = 'start', hidden = true) => g(id, stx(x, y, s, fs, col, anc), hidden);
+// scene without fades on the edge shared with its neighbour, so a common picture does not blink
+function sceneC(id, fi, fo){
+  const [a, b] = D.scene[id];
+  $(id).innerHTML = `<div class="inner" id="${id}-in"></div>`;
+  if (fi) tl.fromTo('#'+id+'-in', { opacity: 0 }, { opacity: 1, duration: 0.45 }, a);
+  if (fo) tl.to('#'+id+'-in', { opacity: 0, duration: 0.3 }, b - 0.3);
+  return $(id+'-in');
+}
+// thermometer: pass o.col = C_FG (white column, the series default); update with thSet inside frames()
+const thW = (id, o, T0) => thermoH(id, { ...o, col: C_FG }, T0);
+// heat block look: translucent yellow with a yellow frame, white text on top
+const HB = `fill="${C_YEL}" fill-opacity="0.26" stroke="${C_YEL}" stroke-width="4"`;
+const blink = (sel, t) => [0.15, 1, 0.15, 1].forEach((o, i) => tl.to(sel, { opacity: o, duration: 0.18 }, t + i*0.21));
+const pill = (id, x, y, w, t, hidden = true) => g(id, `<rect x="${x}" y="${y}" width="${w}" height="92" rx="46" fill="${C_FG}"/>` + stx(x + w/2, y + 67, t, 58, BG, 'middle'), hidden);
+// iron block: front face w x h with a small depth; cx centre, base = bottom y
+const ironBlock = (id, cx, base, w, h, d = w*0.22) => `<g id="${id}"><path d="M${f1(cx-w/2)},${f1(base-h)} l${f1(d)},${f1(-d*0.7)} h${f1(w)} l${f1(-d)},${f1(d*0.7)} Z M${f1(cx+w/2)},${f1(base-h)} l${f1(d)},${f1(-d*0.7)} v${f1(h)} l${f1(-d)},${f1(d*0.7)} Z" fill="#2A2927" stroke="${C_FG}" stroke-width="4" stroke-linejoin="round"/><rect x="${f1(cx-w/2)}" y="${f1(base-h)}" width="${f1(w)}" height="${f1(h)}" fill="#3C3B38" stroke="${C_FG}" stroke-width="4"/></g>`;
+// horizontal bar to scale: value v at k px per unit
+const barH = (id, x, y, v, k, h, col, op = 0.3) => `<rect id="${id}" x="${x}" y="${y}" width="${f1(v*k)}" height="${h}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="4"/>`;
+
+/* ===== small drawing helpers (every film used to re-declare these; do not declare them again in scenes.js) ===== */
+const BODY = '#2A2927', C_NOTE = '#C9C5BB';   // body fill of line-art devices; colour of small notes (C_DIM is too dark on a projector)
+const at = (x, y, inner, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${inner}</g>`;
+const rc = (x, y, w, h, r, col = C_FG, sw = 5, fill = 'none', ex = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" stroke="${col}" stroke-width="${sw}" fill="${fill}" ${ex}/>`;
+const ci = (x, y, r, col = C_FG, sw = 5, fill = 'none', ex = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" stroke="${col}" stroke-width="${sw}" fill="${fill}" ${ex}/>`;
+const dim = (sel, t, o = 0.35, d = 0.3) => tl.to(sel, { opacity: o, duration: d }, t);
+// one attribute tween, safe to seek
+const attrTo = (sel, a, b, t, d, ease = 'none') => tl.fromTo(sel, { attr: a }, { attr: b, duration: d, ease, immediateRender: false }, t);
+const note = (id, x, y, s, anc = 'start') => st(id, x, y, s, 40, C_NOTE, anc);               // small print: 40 px, keep it >= 3 s
+const arr = (id, x1, y1, x2, y2, w = 7, hl = 24, hidden = true) => g(id, pa(arrowPath(x1, y1, x2, y2, hl), C_FG, w), hidden);
+// white frame around a number that is being read out (never dim, blink or underline it: a line next to a number reads as a fraction bar)
+const boxMark = (id, x, y, w, h, hidden = true) => g(id, rc(x, y, w, h, 8, C_FG, 5), hidden);
+// captions: 、 and ， split a thought into tiny captions. joinCap(['大約只有二','三十焦耳'], '大約只有二、三十焦耳') joins them on screen only; audio_meta.json stays as is, so c() keeps its numbers
+const joinCap = (parts, s) => { const i = D.caps.findIndex((q, k) => parts.every((t, m) => D.caps[k+m] && D.caps[k+m][2] === t)); if (i < 0) throw new Error('caption not found: ' + s); D.caps.splice(i, parts.length, [D.caps[i][0], D.caps[i+parts.length-1][1], s]); };
+
+/* ===== motion kit: the ONE way things move in every film (references/style-spec.md section 4). Do not write other eases or durations for these jobs.
+   show(sel,t) text and cards: fade + rise 22 px, 0.45 s, power3.out      fade(sel,t) pictures, charts, devices: fade only, 0.4 s
+   hide(sel,t) leave, 0.3 s                                               (these three come from EM.anim, already in the template) */
+const MO = { step: 0.12, turn: 0.3, mark: 0.2, move: 0.8, dim: 0.35, wait: 0.22 };
+// many things one after another (stagger); kind = show (text) or fade (pictures)
+const chain = (sels, t, kind = fade, step = MO.step) => sels.forEach((q, i) => kind(q, t + i*step));
+// hand over the picture: old batch leaves, new batch enters 0.1 s before the old one is gone (never an empty frame)
+const turn = (off, on, t, kind = fade) => { off.forEach(q => hide(q, t, MO.turn)); on.forEach(q => kind(q, t + MO.turn - 0.1)); };
+// focus: the part being talked about is bright, the others wait at 0.35 (never lower than that when they have been explained)
+const focus = (on, offs, t) => { tl.to(on, { opacity: 1, duration: MO.turn }, t); offs.forEach(q => dim(q, t, MO.dim, MO.turn)); };
+// a panel whose turn has not come yet waits at 0.22, so half of the frame is never empty
+const waitIn = (sel, t0, t1) => { tl.fromTo(sel, { opacity: 0 }, { opacity: MO.wait, duration: 0.4 }, t0); tl.to(sel, { opacity: 1, duration: 0.45 }, t1); };
+// visible only from t0 to t1: boxMark around a number being read out, playback tags, temporary notes
+const during = (sel, t0, t1) => { fade(sel, t0, MO.mark); hide(sel, t1 - MO.mark, MO.mark); };
+// move from one place to another (group drawn at its START position, no transform on it): always power2.inOut
+const slide = (sel, dx, dy, t, d = MO.move) => tl.fromTo(sel, { x: 0, y: 0 }, { x: dx, y: dy, duration: d, ease: 'power2.inOut', immediateRender: false }, t);
+// draw a line / arrow / curve on: make the path with drawPa, start with drawOn. Reading speed 0.5 to 1.2 s; a curve that follows narration uses its length
+const drawPa = (id, d, col = C_FG, w = 5) => pa(d, col, w, 'none', `id="${id}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"`);
+// playback tags: only these five wordings exist. Use with during(), shown exactly while the state lasts
+const PB = { slow: ['▶ 慢動作播放'], fast: ['▶ 快轉播放'], lapse: ['▶ 縮時播放'], hold: ['暫停講解', true], think: ['暫停思考', true] };
+const pb = (id, kind) => pbTag(id, ...PB[kind]);
+// quiz: HTML for the tag + 5..1 digits, and the call that runs it. t0 = end of the question's speech; the line needs --pause N=5 in add_pauses.py
+const quiz = (id, x, y) => pb(id + '-pb', 'think') + countdown(id + '-cd', x, y);
+const quizRun = (id, t0) => { tl.set('#' + id + '-pb', { opacity: 1 }, t0); cdAnim(id + '-cd', t0); };
+// conclusion: the only orange thing in the frame; one line, 72 px or more, last to enter, stays to the end of the scene
+const concl = (id, x, y, s, fs = 76, anc = 'middle') => st(id, x, y, s, fs, C_ACC, anc);
+
+/* static-kit.js — 靜電感應／感應起電 shared drawings (inline after common.js). Red ＋ and blue ●− as in bao113-26.
+   Sections (big ball): 12 nuclei PP (never move) + 12 electrons. Simplified ball: only the charges that are not cancelled, 4 per end.
+   Positive swing angle = ball leans to the LEFT. */
+const VIEW = '示意圖', VIEWX = '放大剖面圖（只看球的裡面）';
+const C_METAL = '#6E6A60', C_NECK = '#55524C', C_INS = '#33291C', C_SOIL = '#26231F', C_PEB = '#57544D';
+const RAD = Math.PI/180;
+/* ----- charges ----- */
+const plusM = (x, y, h, w) => pa(`M${f1(x-h)},${f1(y)} H${f1(x+h)} M${f1(x)},${f1(y-h)} V${f1(y+h)}`, C_RED, w || f1(Math.max(4, 0.36*h)));
+const eDot = (id, x, y, r, hidden = false) => `<g${id ? ` id="${id}"` : ''}${hidden ? ' style="opacity:0"' : ''}><g${id ? ` id="${id}-j"` : ''}><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${C_BLUE}"/>` + ln(f1(x - 0.52*r), f1(y), f1(x + 0.52*r), f1(y), BG, f1(Math.max(2.5, 0.28*r))) + `</g></g>`;
+const PP = [[-0.68,-0.2],[-0.24,-0.2],[-0.68,0.2],[-0.24,0.2],[-0.3,-0.6],[-0.3,0.6],[0.2,-0.2],[0.62,-0.2],[0.2,0.2],[0.62,0.2],[0.16,-0.6],[0.16,0.6]];
+const EL = PP.map(([x, y]) => [x + 0.17, y]);                     // neutral ball: electron i sits beside nucleus i (0–5 left half, 6–11 right half)
+const MOVR = { 0: [0.6,-0.42], 2: [0.6,0.42], 4: [0.6,0], 5: [0.85,0] };          // negative rod on the left: 4 electrons go right
+const MOVL = { 7: [-0.62,-0.44], 9: [-0.62,0.44], 10: [-0.6,0], 11: [-0.87,0] };  // positive rod on the left: 4 electrons go left
+const nuclei = (cx, cy, R) => PP.map(([x, y]) => plusM(cx + x*R, cy + y*R, 0.085*R)).join('');
+const pinsAll = (cx, cy, R) => PP.map(([u, v]) => { const x = cx + u*R, y = cy + v*R, h = 0.085*R, q = u < -0.5 ? 1 : -1; return ln(f1(x), f1(y), f1(x + q*1.1*h), f1(y - 1.1*h), C_NOTE, 5) + ci(x + q*1.35*h, y - 1.35*h, f1(0.5*h), C_NOTE, 0, C_NOTE); }).join('');
+const eR = R => 0.07*R;
+// electrons of a section; m = null | MOVR | MOVL : already moved
+const elecs = (p, cx, cy, R, m) => EL.map((q, i) => { const [x, y] = (m && m[i]) || q; return eDot(p + i, cx + x*R, cy + y*R, eR(R)); }).join('');
+const moveE = (p, m, R, t, back = false, d = 1.4) => Object.keys(m).forEach((i, k) => { const dx = (m[i][0] - EL[i][0])*R, dy = (m[i][1] - EL[i][1])*R; slide('#' + p + i, back ? -dx : dx, back ? -dy : dy, t + k*0.25, d); });
+// simplified ball: unit positions of the 4 charges at the left end, right end, and spread evenly
+const S_L = [[-0.52,-0.6],[-0.75,-0.2],[-0.75,0.2],[-0.52,0.6]], S_R = S_L.map(([x, y]) => [-x, y]), S_U = [[-0.56,-0.56],[0.56,-0.56],[0.56,0.56],[-0.56,0.56]];
+const plusS = (id, cx, cy, R, S, hidden = false) => S.map(([x, y], k) => g(id + k, plusM(cx + x*R, cy + y*R, 0.12*R), hidden)).join('');
+const minusS = (id, cx, cy, R, S, hidden = false) => S.map(([x, y], k) => eDot(id + k, cx + x*R, cy + y*R, 0.115*R, hidden)).join('');
+const ids = (id, n = 4) => Array.from({ length: n }, (_, k) => '#' + id + k);
+/* ----- ball, string, stand ----- */
+const ballSVG = (p, cx, cy, R) => `<defs><radialGradient id="${p}-gr" cx="0.36" cy="0.32" r="0.78"><stop offset="0" stop-color="${C_METAL}"/><stop offset="1" stop-color="${BODY}"/></radialGradient></defs>` + ci(cx, cy, R, C_FG, 5, `url(#${p}-gr)`) +
+  `<ellipse cx="${f1(cx - 0.5*R)}" cy="${f1(cy - 0.76*R)}" rx="${f1(0.13*R)}" ry="${f1(0.05*R)}" transform="rotate(-34 ${f1(cx - 0.5*R)} ${f1(cy - 0.76*R)})" fill="${C_FG}" fill-opacity="0.35"/>`;
+const stringSVG = (x, y0, y1) => ln(x, y0, x, y1, C_FG, 5) + ln(x, y0, x, y1, C_PEB, 5, 'stroke-dasharray="2 9"');      // twisted cotton string
+// ball on a string, drawn hanging straight down and rotated about the hook (hx, hy); inner = charges in the straight-down position
+const pend = (p, hx, hy, L, R, inner, a = 0) => `<g id="${p}-sw" transform="rotate(${a} ${hx} ${hy})">` + stringSVG(hx, hy, hy + L - R - 14) + ci(hx, hy + L - R - 8, 9, C_FG, 4) + ballSVG(p, hx, hy + L, R) + inner + `</g>`;
+const swing = (p, hx, hy, a0, a1, t, d = 1.1) => frames(t, d, u => { const e = u < 0.5 ? 2*u*u : 1 - 2*(1-u)*(1-u); return { ['#' + p + '-sw']: { transform: `rotate(${(a0 + (a1 - a0)*e).toFixed(2)} ${hx} ${hy})` } }; });
+const release = (p, hx, hy, a0, t, d = 2.6) => frames(t, d, u => ({ ['#' + p + '-sw']: { transform: `rotate(${(a0*Math.exp(-3*u)*Math.cos(2*Math.PI*2*u)*(1 - u*u)).toFixed(2)} ${hx} ${hy})` } }));   // swings back and settles
+const rot = (x, y, hx, hy, a) => { const c0 = Math.cos(a*RAD), s0 = Math.sin(a*RAD), dx = x - hx, dy = y - hy; return [hx + dx*c0 - dy*s0, hy + dx*s0 + dy*c0]; };
+// laboratory stand: base plate, pole, clamp and arm that ends above the hook
+const standR = (xp, yb, hx, gy) => rc(xp - 7, yb - 30, 14, gy - 18 - yb + 30, 6, C_FG, 4, C_NECK) + rc(xp - 74, gy - 20, 190, 20, 6, C_FG, 4, BODY) + rc(xp - 34, yb - 9, hx - xp + 60, 18, 8, C_FG, 4, C_NECK) + rc(xp - 20, yb - 22, 40, 44, 7, C_FG, 4, BODY) + ln(xp + 20, yb + 2, xp + 34, yb + 2, C_FG, 7) + pa(`M${hx - 9},${yb + 9} v8 q9,12 18,0 v-8`, C_FG, 4);
+const tableLn = (x0, x1, y) => ln(x0, y, x1, y, C_FG, 5) + ln(x0, y + 16, x1, y + 16, C_LINE, 4);
+function groundSVG(x0, x1, gy, h, skip = 99999, skip1 = 99999){
+  let s = `<rect x="${x0}" y="${gy}" width="${x1 - x0}" height="${h}" fill="${C_SOIL}"/>`;
+  for (let i = 0; i < Math.floor((x1 - x0)/70); i++){ const x = x0 + 30 + i*70 + (i*29 % 23), y = gy + 18 + (i*37 % (h - 30)); if (x > skip - 24 && x < skip1 + 24) continue;
+    s += `<ellipse cx="${x}" cy="${y}" rx="${9 + i % 3*3}" ry="5" fill="none" stroke="${C_PEB}" stroke-width="2"/>`; }
+  return s + ln(x0, gy, x1, gy, C_FG, 5); }
+/* ----- charged bodies: tip (near the ball) at 0,0; the body runs to the left, tilted up by a degrees ----- */
+const tilt = (x, y, a, inner) => `<g transform="translate(${x},${y}) rotate(${a})">${inner}</g>`;
+const marksOn = (sign, k, n, step, x0) => Array.from({ length: n }, (_, i) => sign > 0 ? plusM(-(x0 + i*step)*k, 0, 10*k, f1(4*k)) : eDot('', -(x0 + i*step)*k, 0, 10*k)).join('');
+const plasticRod = (k = 1, L = 330) => rc(-L*k, -19*k, L*k, 38*k, 19*k, C_FG, 5, BODY) + ln(-(L-110)*k, -9*k, -26*k, -9*k, C_PEB, 3) + rc(-L*k, -23*k, 92*k, 46*k, 10*k, C_FG, 5, '#1C1C1B') + [18, 36, 54, 72].map(x => ln(-(L - x)*k, -20*k, -(L - x)*k, 20*k, C_PEB, 3)).join('') + marksOn(-1, k, 4, 46, 30);
+const glassRod = (k = 1, L = 330) => rc(-L*k, -18*k, L*k, 36*k, 18*k, C_FG, 4, C_FG, 'fill-opacity="0.12"') + pa(`M${-(L-24)*k},${-10*k} H${-200*k} M${-186*k},${-10*k} h${24*k}`, C_FG, 4, 'none', 'stroke-opacity="0.75"') + pa(`M${-(L-14)*k},${8*k} q${-7*k},${-8*k} 0,${-16*k}`, C_FG, 3) + marksOn(1, k, 4, 46, 30);
+const ruler = (k = 1, L = 330) => rc(-L*k, -27*k, L*k, 54*k, 5*k, C_FG, 4, C_FG, 'fill-opacity="0.12"') + Array.from({ length: Math.floor((L - 24)/11) }, (_, i) => ln(f1(-(12 + i*11)*k), 27*k, f1(-(12 + i*11)*k), f1((i % 5 ? 18 : 12)*k), C_FG, 2.5)).join('') + ci(-(L - 20)*k, -8*k, 7*k, C_FG, 3) + `<g transform="translate(0,${-8*k})">${marksOn(-1, k, 4, 46, 30)}</g>`;
+/* ----- hand, forearm, person (same drawing as 113-26) ----- */
+const HROT = -20, CS20 = Math.cos(20*RAD), SN20 = Math.sin(20*RAD);
+const cap = (d, w) => pa(d, C_FG, w + 9) + pa(d, BODY, w);
+const HAND = pa('M40,-16 Q60,-27 96,-25 L124,-21 L124,31 Q94,42 62,38 Q44,32 40,-16 Z', C_FG, 4, BODY) + [[46,9],[48,20],[53,30]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6.5" fill="${BODY}" stroke="${C_FG}" stroke-width="3"/>`).join('') + cap('M102,-15 L62,-9', 13) + pa('M66,-13 q-5,2 -4,7', C_FG, 2) + cap('M6,0 L46,0', 14) + pa('M9,-4 q5,-1 9,2', C_FG, 2);
+const handSVG = (x, y, k = 1) => `<g transform="translate(${f1(x)},${f1(y)}) rotate(${HROT}) scale(${k})">${HAND}</g>`;
+const wristOf = (x, y, k = 1, a = 20) => [x + 122*k*Math.cos(a*RAD), y - 122*k*Math.sin(a*RAD)];      // a = hand direction, degrees above the horizontal (90: hanging down)
+const armD = (wx, wy, a, b) => `M${f1(wx + a*CS20)},${f1(wy - a*SN20)} L${f1(wx + b*CS20)},${f1(wy - b*SN20)}`;
+const forearm = (x, y, k, L) => { const [wx, wy] = wristOf(x, y, k), cx0 = wx + 66*k*CS20, cy0 = wy - 66*k*SN20;
+  return cap(armD(wx, wy, -4*k, 80*k), 34*k) + cap(armD(wx, wy, 62*k, L), 52*k) + pa(`M${f1(cx0 - 27*k*SN20)},${f1(cy0 - 27*k*CS20)} L${f1(cx0 + 27*k*SN20)},${f1(cy0 + 27*k*CS20)}`, C_FG, f1(4*k)); };
+const handArm = (x, y, k, L) => forearm(x, y, k, L) + handSVG(x, y, k);
+/* ----- the grounding rig (film 2). Rig coordinates; draw it inside at(RX, 0, …). Ball leans 12° to the left while the rod is near ----- */
+const RX = 140, GY = 770, HX = 469, HY = 232, LP = 235, RB = 105, LEAN = 12, CX0 = HX, CY0 = HY + LP;
+const [CX1, CY1] = rot(CX0, CY0, HX, HY, LEAN);                                   // leaned ball centre
+const cpOf = (cx, cy, R = RB) => [cx + R*Math.cos(10*RAD), cy + R*Math.sin(10*RAD)];
+const [CPX, CPY] = cpOf(CX1, CY1), [CP0X, CP0Y] = cpOf(CX0, CY0);                                                // finger contact, leaned ball
+const cpIn = rot(CPX, CPY, HX, HY, -LEAN);                                        // the same point in the un-rotated pendulum drawing
+const TIP = [282, 456], TA = 10;
+const rigBody = (id) => g(id, cap('M836,336 L846,470', 24) + ci(847, 484, 13, C_FG, 4, BODY) + cap('M820,520 L830,748', 28) + pa('M814,748 h34 q14,4 14,14 v8 h-60 Z', C_FG, 4, BODY) + cap('M800,298 L800,324', 20) +
+  pa('M760,322 Q800,308 840,322 L848,344 L840,528 L760,528 L752,344 Z', C_FG, 5, BODY) + cap('M780,520 L772,748', 28) + pa('M788,748 h-32 q-20,4 -24,14 v8 h56 Z', C_FG, 4, BODY) + ln(760, 500, 840, 500, C_FG, 3) +
+  ci(800, 270, 32, C_FG, 5, BODY) + pa('M772,256 Q782,230 808,236 Q830,242 832,268', C_FG, 4) + pa('M769,268 l-7,9 l7,2', C_FG, 3), false);
+// reaching arm: shoulder fixed, fingertip at (x, y); the elbow is solved so both arm lengths stay the same
+const SHO = [784, 342], AU = 76, AF = 96;
+const elbow = (x, y, a0 = 20, k = 1) => { const [wx, wy] = wristOf(x, y, k, a0), dx = wx - SHO[0], dy = wy - SHO[1], d = Math.min(Math.hypot(dx, dy), AU + AF - 0.5), a = (AU*AU - AF*AF + d*d)/(2*d), h = Math.sqrt(Math.max(0, AU*AU - a*a)), D0 = Math.hypot(dx, dy), ux = dx/D0, uy = dy/D0; return [SHO[0] + a*ux + h*uy, SHO[1] + a*uy - h*ux]; };
+const armDs = (x, y, a = 20, k = 1) => { const [wx, wy] = wristOf(x, y, k, a), [ex, ey] = elbow(x, y, a, k); return [`M${SHO[0]},${SHO[1]} L${f1(ex)},${f1(ey)}`, `M${f1(wx - 4*Math.cos(a*RAD))},${f1(wy + 4*Math.sin(a*RAD))} L${f1(ex)},${f1(ey)}`, `translate(${f1(x)},${f1(y)}) rotate(${f1(-a)}) scale(${k.toFixed(3)})`]; };
+const armTouch = (id, hidden = true, x = CPX, y = CPY, a = 20, k0 = 1) => { const [u, f, h] = armDs(x, y, a, k0), P = (k, d, col, w) => pa(d, col, w, 'none', `id="${id}-${k}"`);
+  return g(id, P('u1', u, C_FG, 49) + P('u2', u, BODY, 40) + P('f1', f, C_FG, 39) + P('f2', f, BODY, 30) + `<g id="${id}-h" transform="${h}">${HAND}</g>`, hidden); };
+const armSet = (id, x, y, a = 20, k0 = 1) => { const [u, f, h] = armDs(x, y, a, k0), q = '#' + id + '-'; return { [q+'u1']: { d: u }, [q+'u2']: { d: u }, [q+'f1']: { d: f }, [q+'f2']: { d: f }, [q+'h']: { transform: h } }; };
+const ease2 = u => u < 0.5 ? 2*u*u : 1 - 2*(1-u)*(1-u);
+const HANG = [780, 608, 90, 0.8];                                                      // fingertip and hand direction when the arm hangs down
+const armMix = (e, x = CPX, y = CPY) => [HANG[0] + (x - HANG[0])*e, HANG[1] + (y - HANG[1])*e, 90 - 70*e, 0.8 + 0.2*e];      // e: 0 hanging .. 1 touching
+const reach = (id, t) => frames(t, 1.1, u => armSet(id, ...armMix(ease2(u))));
+const letGo = (id, t) => frames(t, 1.1, u => armSet(id, ...armMix(1 - ease2(u))));
+const pers = (p, touch) => rigBody(p + '-bd') + (touch ? armTouch(p + '-at', false) : armTouch(p + '-at', false, ...HANG));
+// path body: finger -> shoulder -> foot -> ground. rev = true: electrons leave (down); false: they come up
+// o.quiet: no direction arrows (only 'connected to the ground'); o.direct: bent arm, skip the shoulder so the path does not fold back
+const flowPts = (x, y, direct) => { const e = elbow(x, y), w = wristOf(x, y); return [[780,818],[774,764],[775,640],[781,528], ...(direct ? [] : [[792,430],[788,346]]), e, w, [x + 38*CS20, y - 38*SN20]].map(q => q.map(v => +f1(v))); };
+const chev = (x, y, ang, s = 14) => { const a = ang*RAD, p = q => `${f1(x - s*Math.cos(a+q))},${f1(y - s*Math.sin(a+q))}`; return pa(`M${p(-0.7)} L${f1(x)},${f1(y)} L${p(0.7)}`, C_FG, 5); };
+const flowSVG = (id, rev, hidden = true, x = CPX, y = CPY, o = {}) => { const P0 = flowPts(x, y, o.direct), n0 = P0.length, e = P0[n0 - 3], w = P0[n0 - 2], m = [(e[0] + w[0])/2, (e[1] + w[1])/2], an = Math.atan2(w[1] - e[1], w[0] - e[0])/RAD;
+  return g(id, `<path id="${id}-p" d="M${(rev ? [...P0].reverse() : P0).map(q => q.join(',')).join(' L')}" stroke="${C_FG}" stroke-width="6" fill="none" stroke-dasharray="14 12" stroke-linecap="round"/>` + g(id + '-c', rev ? chev(776, 650, 90) + (o.direct ? '' : chev(791, 450, 92)) + chev(...m, an + 180) : chev(776, 610, -90) + (o.direct ? '' : chev(791, 420, -92)) + chev(...m, an), !!o.quiet), hidden); };
+const dashArrow = (x0, x1, y) => ln(x0, y, x1 - 16, y, C_FG, 5, DASH) + pa(`M${x1 - 20},${y - 13} L${x1},${y} L${x1 - 20},${y + 13}`, C_FG, 5);
+const flowRun = (id, t, d) => attrTo(`#${id}-p`, { 'stroke-dashoffset': 0 }, { 'stroke-dashoffset': f1(-60*d) }, t, d);
+const gndSym = (x, y, k = 1) => pa(`M0,${-34*k} V0 M${-34*k},0 H${34*k} M${-22*k},${14*k} H${22*k} M${-10*k},${28*k} H${10*k}`, C_FG, 6, 'none', `transform="translate(${x},${y})"`);
+/* ----- legends ----- */
+const legN = (id, x, y, hidden = true) => g(id, plusM(x + 16, y - 14, 14) + stx(x + 42, y, '原子核', 40) + eDot('', x + 214, y - 14, 15) + stx(x + 240, y, '電子', 40), hidden);
+const legS = (id, x, y, hidden = true, blank = false) => g(id, plusM(x + 16, y - 14, 14) + stx(x + 44, y, '缺少電子，帶正電', 40) + eDot('', x + 16, y + 42, 15) + stx(x + 44, y + 56, '多出電子，帶負電', 40) + (blank ? ci(x + 16, y + 98, 14, C_FG, 3, BODY) + stx(x + 44, y + 112, '空白：正負電荷一樣多', 40) : ''), hidden);
+// a label with a frame around one half of the ball
+const halfBox = (id, cx, cy, R, left) => g(id, pa(left ? `M${cx - 8},${cy - R - 14} H${cx - R - 14} V${cy + R + 14} H${cx - 8}` : `M${cx + 8},${cy - R - 14} H${cx + R + 14} V${cy + R + 14} H${cx + 8}`, C_FG, 4, 'none', DASH));
+
+/* ----- rig builder for film 2: o = { a: lean, inner, body: 'ruler' | 'glass' | null, tipX, p2: person drawn, path } ----- */
+const rig2 = (p, o) => groundSVG(-80, 940, GY, 80, 20, 290) + standR(190, 212, HX, GY) + pend(p, HX, HY, LP, RB, o.inner || '', o.a || 0) +
+  (o.body ? g(p + '-rod', tilt(o.tipX || TIP[0], TIP[1], TA, o.body === 'ruler' ? ruler(1, 300) : glassRod(1, 245)), false) : '') + (o.person || '');
+const BB = { x0: -80, y0: 165, x1: 940, y1: 850 };
+const rigAt = (x, y, k, inner) => at(f1(x - BB.x0*k), f1(y - BB.y0*k), inner, k);
+// four steps in the right column; the current one is framed, the others wait
+const STEP = ['① 靜電感應', '② 接地', '③ 移走接地', '④ 移走帶電體'];
+const steps = (p, cur) => STEP.map((s0, i) => `<g opacity="${i === cur ? 1 : 0.35}">` + stx(1140, 256 + i*68, s0, 46) + (i === cur ? rc(1120, 256 + i*68 - 48, 380, 64, 8, C_FG, 4) : '') + '</g>').join('');
+// electron that comes in at the finger, meets a ＋ and both disappear (cancelled)
+const meet = (eid, pid, S, t) => { const R = RB; fade(eid, t, MO.mark); slide(eid, HX + S[0]*R - cpIn[0] + 14, CY0 + S[1]*R - cpIn[1], t + 0.15, 0.8); hide(eid, t + 1.05, 0.25); hide(pid, t + 1.05, 0.25); };
+const bye = (q, sid) => hide(q, E(sid) - 0.3);
+
+const FAR = -330, S = { sign: -1, d: 0, touch: false, Q: 0, k: 0, log: [] };   // d 0..1 = how close; Q = net charge of the ball (units); k = charges separated at each end
+const W = 1040, rod = () => S.sign < 0 ? ruler(1, 300) : glassRod(1, 300);
+$('stage').innerHTML = `<svg viewBox="-130 172 ${W} 690" role="img" aria-label="金屬球用棉線吊著，左邊是帶電體，右邊的人可以用手指碰球">` + groundSVG(-130, 910, GY, 92, -130, 130) + standR(190, 212, HX, GY) + pend('b', HX, HY, LP, RB, '<g id="tks"></g>', 0) +
+  `<g id="rod"></g>` + pers('p', false) + flowSVG('fl', true) + `<text id="rl" x="-110" y="330" font-size="40" fill="${C_FG}"></text>` + stx(-110, 838, '地球（大地）', 40) + stx(890, 838, 'Walsh 老師 製作', 26, C_DIM, 'end') + `</svg>`;
+$('leg').innerHTML = legS('lg', 10, 40, false, true);
+const svgE = $('stage').firstChild, sw = $('b-sw'), tks = $('tks');
+let ang = 0, armT = 0, sx = FAR;
+/* tokens: el = blue −, pl = red ＋. Electrons slide; ＋ only fades (nuclei do not move) */
+const mk = (h, x, y) => { const g0 = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g0.setAttribute('class', 'tk'); g0.innerHTML = h; g0.style.opacity = 0; g0.style.transform = `translate(${x}px,${y}px)`; tks.appendChild(g0); g0.getBoundingClientRect(); return g0; };
+let el = [], pl = [];
+const P = u => [HX + u[0]*RB, CY0 + u[1]*RB];
+function sites(){                                           // signed charges wanted: list of [sign, unit position]
+  const L = -S.sign*S.k, R = S.Q - L, out = [], add = (n, set) => { for (let i = 0; i < Math.abs(n); i++) out.push([Math.sign(n), set[i]]); };
+  if (S.k === 0){ add(S.Q, S_U); return out; }
+  add(L, S_L); add(R, S_R); return out; }
+const key = u => u.join();
+function drawTokens(from){
+  const want = sites(), we = want.filter(q => q[0] < 0).map(q => P(q[1])), wp = want.filter(q => q[0] > 0).map(q => q[1]);
+  pl = pl.filter(q => { if (wp.some(u => key(u) === q.k)) return true; q.g.style.opacity = 0; setTimeout(() => q.g.remove(), 500); return false; });
+  wp.forEach(u => { if (!pl.some(q => q.k === key(u))){ const g0 = mk(plusM(0, 0, 0.12*RB), ...P(u)); g0.style.opacity = 1; pl.push({ k: key(u), g: g0 }); } });
+  while (el.length > we.length){ const g0 = el.pop(); if (from === 'hand') g0.style.transform = `translate(${cpIn[0]}px,${cpIn[1]}px)`; g0.style.transitionDelay = from === 'hand' ? '0s,.55s' : '0s'; g0.style.opacity = 0; setTimeout(() => g0.remove(), 1100); }
+  while (el.length < we.length){ const p0 = from === 'hand' ? cpIn : P(S_L[el.length % 4]); el.push(mk(eDot('', 0, 0, 0.115*RB), ...p0)); }
+  el.forEach((g0, i) => { g0.style.opacity = 1; g0.style.transform = `translate(${we[i][0]}px,${we[i][1]}px)`; });
+}
+const near = () => S.k > 0, name = () => S.sign < 0 ? '塑膠尺' : '玻璃棒';
+function log(s){ if (S.log[S.log.length-1] !== s){ S.log.push(s); if (S.log.length > 8) S.log.shift(); } }
+function update(){
+  const k0 = S.k, Q0 = S.Q;
+  S.k = Math.round(4*Math.max(0, Math.min(1, (S.d - 0.45)/0.5)));
+  if (S.touch) S.Q = -S.sign*S.k;
+  if (k0 !== S.k || Q0 !== S.Q || update.force){ drawTokens(Q0 !== S.Q && S.touch ? 'hand' : ''); update.force = false; }
+  if (k0 === 0 && S.k > 0) log(name() + '靠近球'); if (k0 > 0 && S.k === 0) log('移走' + name());
+  if (Q0 !== S.Q) flow(S.Q > Q0);
+  texts(); }
+let ft = 0;
+let fo = true;
+function flow(out){ fo = out; ft = performance.now() + 2000; wake(); }
+function drawFlow(now){ const g0 = $('fl'), on = S.touch && now < ft && armT > 0.9; g0.style.opacity = on ? 1 : 0; if (on){ g0.innerHTML = flowSVG('x', fo, false, ...contact(), { direct: ang < 6 }); g0.querySelector('path').setAttribute('stroke-dashoffset', -now*0.06 % 26); } }
+const done = { 1: false, '-1': false };
+function texts(){
+  const q = S.Q, sg = q > 0 ? '正' : '負'; let s;
+  if (S.touch) s = near() ? (S.sign < 0 ? '電子被塑膠尺推著，經由人體流到地球。右端不帶電，左端帶正電。' : '電子從地球經由人體流進球裡。右端不帶電，左端帶負電。') : '手指碰著球，旁邊沒有帶電體：球不帶電（電中性）。';
+  else if (near()) s = q === 0 ? (S.sign < 0 ? '靜電感應：電子被推到右端，左端帶正電、右端帶負電。整顆球的電子數沒有改變。' : '靜電感應：電子被吸到左端，左端帶負電、右端帶正電。整顆球的電子數沒有改變。') : `球帶${sg}電，電荷被${name()}吸引，集中在左端。`;
+  else s = q === 0 ? '球不帶電（電中性）：正、負電荷一樣多。' : `球帶${sg}電，均勻分布在表面。${name()}帶${S.sign < 0 ? '負' : '正'}電，電性相反。`;
+  $('state').textContent = s;
+  if (!S.touch && !near() && Math.abs(q) === 4) done[Math.sign(q)] = true;
+  const li = (v, t) => `<div class="${done[v] ? 'win' : ''}">${done[v] ? '✓' : '○'} ${t}</div>`;
+  $('goal').innerHTML = li(1, '讓球帶正電，帶電體要移走') + li(-1, '讓球帶負電，帶電體要移走') + (done[1] && done[-1] ? '<p style="margin:8px 0 0">試試看：手指還碰著球，就先移走帶電體，會怎樣？</p>' : '');
+  $('log').innerHTML = S.log.map(x => `<li>${x}</li>`).join('');
+  $('rl').textContent = name() + (S.sign < 0 ? '：帶負電' : '：帶正電'); $('dist').value = Math.round(S.d*100);
+  $('hand').setAttribute('aria-pressed', S.touch); $('hand').textContent = S.touch ? '移開手指' : '手指碰球（接地）'; $('bN').setAttribute('aria-pressed', S.sign < 0); $('bP').setAttribute('aria-pressed', S.sign > 0); wake(); }
+const contact = () => cpOf(...rot(CX0, CY0, HX, HY, ang));
+const hand = () => armMix(armT, ...contact());
+let raf = 0, last = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000 || 0.016); last = now;
+  const aT = LEAN*Math.min(1, S.k/4), xT = FAR + S.d*(-FAR), hT = S.touch ? 1 : 0, f = 1 - Math.exp(-7*dt);
+  ang += (aT - ang)*f; sx += (xT - sx)*(1 - Math.exp(-14*dt)); armT += (hT - armT)*(1 - Math.exp(-9*dt));
+  sw.setAttribute('transform', `rotate(${ang.toFixed(2)} ${HX} ${HY})`);
+  $('rod').setAttribute('transform', `translate(${(TIP[0] + sx).toFixed(1)},${(TIP[1] + sx*0.176).toFixed(1)}) rotate(${TA})`);
+  const o = armSet('p-at', ...hand()); for (const q in o) for (const a in o[q]) document.querySelector(q).setAttribute(a, o[q][a]);
+  drawFlow(now);
+  raf = Math.abs(aT - ang) + Math.abs(xT - sx) + Math.abs(hT - armT)*20 > 0.05 || now < ft ? requestAnimationFrame(frame) : 0; }
+function wake(){ if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+function setD(d){ S.d = Math.max(0, Math.min(1, d)); update(); }
+function pick(sign){ S.sign = sign; $('rod').innerHTML = `<rect x="-310" y="-40" width="320" height="80" fill="transparent"/>` + rod(); reset(); }
+function reset(){ S.d = 0; S.k = 0; S.Q = 0; S.touch = false; S.log = []; update.force = true; update(); }
+$('bN').onclick = () => pick(-1); $('bP').onclick = () => pick(1); $('reset').onclick = reset;
+$('dist').oninput = e => setD(e.target.value/100);
+$('hand').onclick = () => { S.touch = !S.touch; log(S.touch ? '手指碰球（接地）' : '移開手指（移走接地）'); update(); };
+let drag = null; const ux = e => (e.clientX - svgE.getBoundingClientRect().left)*W/svgE.getBoundingClientRect().width;
+$('rod').addEventListener('pointerdown', e => { drag = [ux(e), S.d]; $('rod').setPointerCapture(e.pointerId); });
+$('rod').addEventListener('pointermove', e => { if (drag) setD(drag[1] + (ux(e) - drag[0])/(-FAR)); });
+['pointerup', 'pointercancel'].forEach(n => $('rod').addEventListener(n, () => drag = null));
+pick(-1);
+})();
+</script>
+</body>
+</html>
