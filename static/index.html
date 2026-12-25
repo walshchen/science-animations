@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>靜電實驗室：靜電感應與感應起電</title>
-<meta name="description" content="拖動帶電棒、用手指接地，看金屬球裡的電子往哪裡走，最後讓球帶電。國中理化 靜電感應、感應起電 互動動畫。">
+<title>靜電實驗室：摩擦起電、感應起電、接觸起電</title>
+<meta name="description" content="自己動手摩擦、靠近、接觸，看電子往哪裡移動，讓物體帶電。國中理化 摩擦起電、靜電感應、感應起電、接觸起電 互動動畫。">
 <style>
 :root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
 *{box-sizing:border-box}
@@ -24,6 +24,12 @@ button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(
 .stage{border:2px solid var(--line);border-radius:10px;background:#151514;overflow:hidden;user-select:none;-webkit-user-select:none}
 .stage svg{display:block;width:100%}
 svg text{font-family:inherit;font-weight:700}
+.dragme{cursor:grab;touch-action:none}.dragme:active{cursor:grabbing}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.tabs button{font-size:18px}
+.st{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.5;min-height:3em}
+.gl{font-weight:700}
 #rod{cursor:grab;touch-action:none}#rod:active{cursor:grabbing}
 .tk{transition:transform .7s ease-in-out,opacity .35s}
 .box{background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:12px}
@@ -41,6 +47,10 @@ footer{margin-top:24px;font-size:15px}
 <body>
 <main>
 <h1>靜電實驗室</h1>
+<p class="lead">三種讓物體帶電的方法。選一種，自己動手，看電子往哪裡移動。</p>
+<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-rub">摩擦起電</button><button id="t-ind">靜電感應、感應起電</button><button id="t-con">接觸起電</button></div>
+
+<section id="lab-induction">
 <p class="lead">拖動帶電棒靠近金屬球，看電子往哪裡移動。再用手指碰球（接地），想辦法讓帶電棒移走以後，球還是帶電。</p>
 <div class="row"><span>帶電體</span><button id="bN">塑膠尺（帶負電）</button><button id="bP">玻璃棒（帶正電）</button></div>
 <div class="grid">
@@ -56,7 +66,44 @@ footer{margin-top:24px;font-size:15px}
     <section class="box"><h2>圖例</h2><svg id="leg" viewBox="0 0 520 170" role="img" aria-label="紅色加號：缺少電子，帶正電。藍色減號：多出電子，帶負電。空白：正負電荷一樣多"></svg></section>
   </div>
 </div>
-<footer>示意圖，電荷數目不照比例。電子的移動實際上一瞬間就完成，這裡放慢。國中理化　靜電感應、感應起電。<br>Walsh 老師 製作　<a href="../" style="color:inherit">其他互動動畫</a></footer>
+</section>
+
+<section id="lab-rub" hidden>
+<p class="lead">上下拖動布，或按「摩擦一下」，數一數電子從哪一個物體移到哪一個物體。</p>
+<div class="row"><span>選一組</span><button id="pw">毛布和氣球</button><button id="pg">絲絹和玻璃棒</button><button id="pa">毛皮和琥珀棒</button></div>
+<div class="grid">
+  <div>
+    <div class="stage" id="rstage"></div>
+    <div class="row"><button id="rubgo">摩擦一下</button><button id="rreset">重新開始</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p id="rq"></p><div class="row"><button id="gP">正電</button><button id="gN">負電</button></div><p id="rans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>現在的電荷</h2><div id="rstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>三組都試試看</h2><div id="rgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>這是接觸處的放大圖。紅色＋是原子核，帶正電；藍色−是電子，帶負電。實際數量非常多，這裡只畫幾個。</p></section>
+  </div>
+</div>
+</section>
+
+<section id="lab-contact" hidden>
+<p class="lead">把帶電的金屬棒拖到碰到球，看球先被吸引，接觸以後又怎麼樣。</p>
+<div class="row"><span>金屬棒</span><button id="cN">帶負電</button><button id="cP">帶正電</button></div>
+<div class="grid">
+  <div>
+    <div class="stage" id="cstage"></div>
+    <div class="box" style="margin-top:12px"><label for="cdist">金屬棒的位置（最右邊碰到球）</label><input id="cdist" type="range" min="0" max="100" value="0"></div>
+    <div class="row"><button id="creset">重新開始</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>現在的球</h2><div id="cstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="cgoal" class="gl"></div></section>
+    <section class="box"><h2>你做過的步驟</h2><ol id="clog"></ol></section>
+    <section class="box"><h2>圖例</h2><p>紅色＋：缺少電子，帶正電。<br>藍色−：多出電子，帶負電。<br>空白：正、負電荷一樣多。</p></section>
+  </div>
+</div>
+</section>
+
+<footer>示意圖，電荷數目不照比例。電子的移動實際上一瞬間就完成，這裡放慢。國中理化　摩擦起電、感應起電、接觸起電。<br>Walsh 老師 製作　<a href="../" style="color:inherit">其他互動動畫</a></footer>
 </main>
 <script>
 (function(){
@@ -313,6 +360,78 @@ const steps = (p, cur) => STEP.map((s0, i) => `<g opacity="${i === cur ? 1 : 0.3
 const meet = (eid, pid, S, t) => { const R = RB; fade(eid, t, MO.mark); slide(eid, HX + S[0]*R - cpIn[0] + 14, CY0 + S[1]*R - cpIn[1], t + 0.15, 0.8); hide(eid, t + 1.05, 0.25); hide(pid, t + 1.05, 0.25); };
 const bye = (q, sid) => hide(q, E(sid) - 0.3);
 
+/* fric-kit.js — 摩擦起電／接觸起電 drawings (inline after static-kit.js). All cloths are centred on 0,0. */
+const C_WOOL = '#37342E', C_SILK = '#2E2D31', C_FUR = '#3A332A', C_RUB = '#2B2A2E';
+const hsh = i => { const v = Math.sin(i*127.1 + 11.7)*43758.5453; return v - Math.floor(v); };            // fixed pseudo-random, same picture every render
+/* ----- cloths ----- */
+// woollen cloth: folded square with a turned corner and knitted V stitches
+const wool = (w = 200, h = 230, fold = true) => { const a = w/2, b = h/2; let s = pa(`M${-a},${-b + 14} Q${-a/2},${-b - 10} 0,${-b + 6} T${a},${-b} Q${a + 12},${-b/3} ${a - 4},${b/4} T${a - 2},${b} Q${a/2},${b + 14} 0,${b - 4} T${-a},${b} Q${-a - 12},${b/3} ${-a + 4},${-b/4} T${-a},${-b + 14} Z`, C_FG, 5, C_WOOL);
+  for (let y = -b + 34, r = 0; y < b - 24; y += 24, r++) for (let x = -a + 26 + (r % 2)*11; x < a - 26; x += 22) s += pa(`M${f1(x)},${f1(y)} l6,9 l6,-9`, C_PEB, 3);
+  return s + (!fold ? '' : pa(`M${a - 58},${b + 4} L${a - 2},${b - 52} L${a - 46},${b - 44} Z`, C_FG, 4, BODY)); };
+// silk: thin, smooth, long flowing folds
+const silk = (w = 210, h = 220, X = [-0.62, -0.22, 0.2, 0.6], dimF = false) => { const a = w/2, b = h/2; return pa(`M${-a},${-b + 18} C${-a/2},${-b - 22} ${-a/4},${-b + 26} ${a/6},${-b + 4} S${a - 10},${-b + 20} ${a},${-b} C${a - 26},${-b/3} ${a + 22},${b/3} ${a - 8},${b - 6} C${a/2},${b + 24} ${a/4},${b - 22} ${-a/5},${b + 4} S${-a + 16},${b - 14} ${-a - 4},${b + 6} C${-a + 24},${b/4} ${-a - 20},${-b/4} ${-a},${-b + 18} Z`, C_FG, 4, C_SILK) +
+  X.map((u, i) => pa(`M${f1(u*a)},${f1(-b + 26)} C${f1(u*a + 24)},${f1(-b/3)} ${f1(u*a - 26)},${f1(b/3)} ${f1(u*a + 8)},${f1(b - 24)}`, i % 2 && !dimF ? C_NOTE : C_PEB, 3)).join(''); };
+// fur: pelt with an outline of hairs and rows of short hairs
+const fur = (w = 220, h = 210) => { const a = w/2, b = h/2, N = 64; let d = '', s = '';
+  for (let i = 0; i < N; i++){ const q = 2*Math.PI*i/N, q1 = q + Math.PI/N, sq = v => Math.sign(v)*Math.pow(Math.abs(v), 0.62), o = 15 + 11*hsh(i); d += (i ? 'L' : 'M') + f1(a*sq(Math.cos(q))) + ',' + f1(b*sq(Math.sin(q))) + ` L${f1((a + o)*sq(Math.cos(q1)) + 5)},${f1((b + o)*sq(Math.sin(q1)) + 7)} `; }
+  for (let r = 0, k = 0; r < 7; r++) for (let c0 = 0; c0 < 8; c0++, k++){ const x = -a + 20 + c0*(w - 40)/7 + 9*hsh(k), y = -b + 16 + r*(h - 44)/6 + 7*hsh(k + 90); s += pa(`M${f1(x)},${f1(y)} q3,9 ${f1(8 + 5*hsh(k + 7))},17`, hsh(k + 3) > 0.6 ? C_NOTE : C_PEB, 3); }
+  return pa(d + 'Z', C_FG, 4, C_FUR) + s; };
+/* ----- balloon: neck up, tied to a thread ----- */
+const balD = R => `M0,${f1(-1.2*R)} C${f1(0.52*R)},${f1(-1.14*R)} ${f1(R)},${f1(-0.56*R)} ${f1(R)},${f1(0.02*R)} C${f1(R)},${f1(0.62*R)} ${f1(0.55*R)},${f1(1.04*R)} 0,${f1(1.04*R)} C${f1(-0.55*R)},${f1(1.04*R)} ${f1(-R)},${f1(0.62*R)} ${f1(-R)},${f1(0.02*R)} C${f1(-R)},${f1(-0.56*R)} ${f1(-0.52*R)},${f1(-1.14*R)} 0,${f1(-1.2*R)} Z`;
+const balloon = (cx, cy, R, knot = true) => at(f1(cx), f1(cy), (knot ? pa(`M0,${f1(-1.19*R)} l${f1(-0.12*R)},${f1(-0.17*R)} q${f1(0.12*R)},${f1(-0.05*R)} ${f1(0.24*R)},0 Z`, C_FG, 4, C_RUB) : '') + pa(balD(R), C_FG, 5, C_RUB) + pa(`M${f1(0.24*R)},${f1(-0.9*R)} Q${f1(0.5*R)},${f1(-0.8*R)} ${f1(0.62*R)},${f1(-0.6*R)}`, C_NOTE, 4));
+const balPend = (p, hx, hy, L, R, inner = '', a = 0) => `<g id="${p}-sw" transform="rotate(${a} ${hx} ${hy})">` + ln(hx, hy, hx, f1(hy + L - 1.34*R), C_FG, 3) + balloon(hx, hy + L, R) + inner + `</g>`;
+// small plastic ball on a thread, with 3 charges of one sign (0: none)
+const beadPend = (p, hx, hy, L, R, sign, a = 0) => `<g id="${p}-sw" transform="rotate(${a} ${hx} ${hy})">` + ln(hx, hy, hx, hy + L - R, C_FG, 3) + ci(hx, hy + L, R, C_FG, 5, BODY) + [[0,-0.45],[-0.42,0.28],[0.42,0.28]].map(([x, y]) => sign > 0 ? plusM(hx + x*R, hy + L + y*R, 0.17*R) : eDot('', hx + x*R, hy + L + y*R, 0.17*R)).join('') + `</g>`;
+// overhead bar with hooks
+const barTop = (x0, x1, y, hooks) => rc(x0, y - 20, x1 - x0, 16, 8, C_FG, 4, C_NECK) + hooks.map(x => pa(`M${x - 8},${y - 4} v6 q8,10 16,0 v-6`, C_FG, 4)).join('');
+/* ----- rods, tip at 0,0, body to the left ----- */
+const rowOf = (p, sign, n, x0, step, r = 10, hidden = false) => Array.from({ length: n }, (_, i) => sign > 0 ? g(p + i, plusM(-(x0 + i*step), 0, r, f1(0.4*r)), hidden) : eDot(p + i, -(x0 + i*step), 0, r, hidden)).join('');
+const glassBare = (L = 420) => rc(-L, -20, L, 40, 20, C_FG, 4, '#1E1E1D') + pa(`M${-(L - 26)},-10 H${f1(-0.72*L)} m14,0 h26`, C_FG, 4, 'none', 'stroke-opacity="0.75"') + pa(`M${-(L - 15)},9 q-7,-9 0,-18`, C_FG, 3);
+const amberRod = (L = 420) => pa(`M${-L + 16},-21 Q${-L/2},-26 -18,-20 Q2,-14 0,2 Q-2,20 -20,21 Q${-L/2},25 ${-L + 14},22 Q${-L - 4},14 ${-L},-2 Q${-L},-16 ${-L + 16},-21 Z`, C_FG, 4, '#4A3A24') + pa(`M${-L + 40},-9 Q${-L/2 - 40},-15 ${-L/2 + 20},-11`, C_SAND, 4) + [[-60,9,4],[-172,10,3],[-236,-8,5],[-330,9,4],[-378,4,3]].map(([x, y, r]) => ci(x, y, r, C_SAND, 2)).join('');
+// metal rod with a ribbed insulating handle: LM = metal length, LH = handle length
+const METL = 320, HDL = 150;
+const metalRod = (p) => `<defs><linearGradient id="${p}-mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A867B"/><stop offset="0.35" stop-color="${C_METAL}"/><stop offset="1" stop-color="${BODY}"/></linearGradient></defs>` + rc(-METL - 20, -17, METL + 20, 34, 15, C_FG, 4, `url(#${p}-mg)`) +
+  rc(-METL - HDL, -25, HDL, 50, 12, C_FG, 5, '#1C1C1B') + Array.from({ length: 6 }, (_, i) => ln(-METL - HDL + 26 + i*20, -21, -METL - HDL + 26 + i*20, 21, C_PEB, 4)).join('') + rc(-METL - 12, -32, 14, 64, 5, C_FG, 4, '#1C1C1B');
+/* ----- cloth moving to and fro on a rod or a balloon (n rubs), starts and ends at rest ----- */
+const rub = (sel, amp, t, d, n = 3, dx = 1, dy = 0) => frames(t, d, u => { const v = amp*Math.sin(2*Math.PI*n*u); return { [sel]: { transform: `translate(${f1(v*dx)},${f1(v*dy)})` } }; });
+/* ----- film 2 geometry: the ball leans to the left until it touches the rod; rig coordinates of static-kit ----- */
+const TOUCH = 12, KA = 12;
+const TPX = +f1(CX1 - RB*Math.cos(KA*RAD)), TPY = +f1(CY1 - RB*Math.sin(KA*RAD));                         // point where the rod end touches the leaned ball
+const cpT = rot(TPX, TPY, HX, HY, -TOUCH);                                                              // the same point in the straight-down drawing
+const R9 = { n: 9, x0: 22, step: 32 };
+const rigC = (p, o) => groundLess() + standR(120, 212, HX, 790) + tableLn(-60, 760, 790) + pend(p, HX, HY, LP, RB, o.inner || '', o.a || 0) + (o.rod ? g(p + '-rod', at(o.dx || 0, o.dy || 0, tilt(TPX, TPY, KA, metalRod(p) + (o.marks || ''))), false) : '');
+const groundLess = () => '';
+const STEPC = ['① 接觸', '② 排斥', '③ 移走帶電體'];
+/* ----- shared pieces for the scenes ----- */
+const mv = (sel, x0, y0, x1, y1, t, d = MO.move) => tl.fromTo(sel, { x: x0, y: y0 }, { x: x1, y: y1, duration: d, ease: 'power2.inOut', immediateRender: false }, t);
+const SIDE = [[-0.7,-0.34],[-0.8,0.06],[-0.68,0.46]];                                                     // rubbed side of a balloon (left; mirror with q = -1)
+const balQ = (id, hx, hy, L, R, q = 1, hidden = false) => SIDE.map(([x, y], k) => eDot(id + k, hx + q*x*R, hy + L + y*R, 0.12*R, hidden)).join('');
+const patch = (cx, cy, rx, ry) => `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${rx}" ry="${ry}" fill="none" stroke="${C_FG}" stroke-width="4" ${DASH}/>`;
+// balloon + woollen cloth panel: hook at hx; cloth drawn at its near place (left of the balloon)
+const BP = { y: 236, L: 250, R: 95, lean: 10, near: -218, w: 150, h: 180 };
+const balWool = (p, hx, o = {}) => barTop(hx - 130, hx + 130, BP.y, [hx]) + balPend(p + 'b', hx, BP.y + 4, BP.L, BP.R, o.inner || '', o.a || 0) + g(p + '-W', `<g id="${p}-w">` + at(hx + BP.near, BP.y + BP.L + 4, wool(BP.w, BP.h, !o.wq) + (o.wq || '')) + `</g>`, false);
+const woolQ = (id) => [-52, 0, 52].map((y, k) => g(id + k, plusM(BP.w/2 - 24, y, 12), false)).join('');
+const PR = { d: 50, L: 250, R: 85, a0: 8.5, a1: 17 };
+const balPair = (p, cx, a, o = {}) => barTop(cx - 170, cx + 170, BP.y, [cx - PR.d, cx + PR.d]) + balPend(p + 'l', cx - PR.d, BP.y + 4, PR.L, PR.R, o.l || '', a) + balPend(p + 'r', cx + PR.d, BP.y + 4, PR.L, PR.R, o.r || '', -a);
+const pairApart = (p, cx, a0, a1, t, d = 0.9) => { swing(p + 'l', cx - PR.d, BP.y + 4, a0, a1, t, d); swing(p + 'r', cx + PR.d, BP.y + 4, -a0, -a1, t, d); };
+// contact zoom: slab A (left, gives electrons) and slab B (right); 6 nuclei + 6 electrons each. Drawn in contact; A moves away to the left by ZGAP
+const ZGAP = 110, ZR = [400, 540, 680], ZA = [[270,450],[318,498]], ZB = [[650,790],[696,836]];
+const ZX = [[606,470],[606,610],[742,610]];                                                               // where the 3 electrons go in B
+const rubberSlab = pa('M590,320 Q530,540 590,760 L890,760 Q836,540 890,320 Z', C_FG, 5, C_RUB) + pa('M618,350 Q572,480 580,560', C_NOTE, 3);
+const slabQ = (p, Z, gone) => ZR.map((y, r) => Z[0].map((x, c0) => plusM(x, y, 17) + (gone && c0 === 1 ? '' : eDot(p + r + c0, Z[1][c0], y, 15))).join('')).join('');
+const glassSlab = pa('M180,334 Q275,304 370,334 T560,334 V746 Q465,776 370,746 T180,746 Z', 'none', 0, '#1E1E1D') + ln(180, 334, 180, 746, C_FG, 5) + ln(560, 334, 560, 746, C_FG, 5) + pa('M180,334 Q275,304 370,334 T560,334 M180,746 Q275,776 370,746 T560,746'.replace('M180,746 Q275,776 370,746 T560,746', 'M560,746 Q465,776 370,746 T180,746'), C_FG, 3) + pa('M206,372 V600 M206,626 V650', C_FG, 4, 'none', 'stroke-opacity="0.7"');   // a piece of the rod: straight sides, wavy break lines
+const silkSlab = at(740, 540, silk(330, 420, [-0.9, 0.02, 0.84], true));
+const vac = (id) => g(id, ZR.map(y => ci(ZA[1][1], y, 17, C_FG, 3, 'none', DASH)).join(''));
+// charges on the metal rod: n marks; with i0 gone the rest are spread again along the rod (rowSpread plays that move)
+const rowM = (p, sign, i0 = 0) => Array.from({ length: R9.n - i0 }, (_, j) => { const i = j + i0, x = -(i0 ? R9.x0 + j*2*R9.step : R9.x0 + i*R9.step); return sign > 0 ? g(p + i, plusM(x, 0, 11, 5), false) : eDot(p + i, x, 0, 11); }).join('');
+const rowSpread = (p, t) => [4, 5, 6, 7].forEach(i => slide('#' + p + i, R9.step*(8 - i), 0, t, 0.8));
+const RCX = 290;                                                                                          // x offset of the rig in film 2
+const ROFF = d => [-d, +f1(-d*Math.tan(KA*RAD))];
+const rodMove = (p, d0, d1, t, d) => mv('#' + p + '-rod', ...ROFF(d0), ...ROFF(d1), t, d);
+// ground electrons (same as film 2 of the previous set)
+const SOILE = [[715,802],[850,800],[694,834],[872,834]];
+const soilE = (id, hidden = true) => SOILE.map(([x, y], k) => eDot(id + k, x, y, 12, hidden)).join('');
+
 const FAR = -330, S = { sign: -1, d: 0, touch: false, Q: 0, k: 0, log: [] };   // d 0..1 = how close; Q = net charge of the ball (units); k = charges separated at each end
 const W = 1040, rod = () => S.sign < 0 ? ruler(1, 300) : glassRod(1, 300);
 $('stage').innerHTML = `<svg viewBox="-130 172 ${W} 690" role="img" aria-label="金屬球用棉線吊著，左邊是帶電體，右邊的人可以用手指碰球">` + groundSVG(-130, 910, GY, 92, -130, 130) + standR(190, 212, HX, GY) + pend('b', HX, HY, LP, RB, '<g id="tks"></g>', 0) +
@@ -388,6 +507,102 @@ $('rod').addEventListener('pointerdown', e => { drag = [ux(e), S.d]; $('rod').se
 $('rod').addEventListener('pointermove', e => { if (drag) setD(drag[1] + (ux(e) - drag[0])/(-FAR)); });
 ['pointerup', 'pointercancel'].forEach(n => $('rod').addEventListener(n, () => drag = null));
 pick(-1);
+/* ===== shared by the two new labs ===== */
+const RED = matchMedia('(prefers-reduced-motion:reduce)').matches, cl = (x, a, b) => Math.max(a, Math.min(b, x)), ez = u => u < 0.5 ? 2*u*u : 1 - 2*(1 - u)*(1 - u);
+const press = (ids0, on) => ids0.forEach(i => $(i).setAttribute('aria-pressed', i === on));
+const goals = (id, list, extra) => { $(id).innerHTML = list.map(([ok, s]) => `<div class="${ok ? 'win' : ''}">${ok ? '✓' : '○'} ${s}</div>`).join('') + (extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''); };
+
+/* ===== 摩擦起電 ===== */
+(function(){
+  const slab = (col, extra) => pa('M600,320 H880 Q892,320 892,334 V746 Q892,760 880,760 H600 Q588,760 588,746 V334 Q588,320 600,320 Z', C_FG, 5, col) + (extra || '');
+  
+  const amberB = slab('#4A3A24', [[628,372,7],[720,350,5],[850,474,8],[640,726,6],[866,700,5]].map(([x, y, r]) => ci(x, y, r, C_SAND, 2)).join(''));
+  const PAIR = { wool: { a: '毛布', b: '氣球的橡皮', A: at(370, 540, wool(380, 440)), B: rubberSlab, mv: 'a' }, glass: { a: '玻璃棒', b: '絲絹', A: glassSlab, B: silkSlab, mv: 'b' }, amber: { a: '毛皮', b: '琥珀棒', A: at(370, 540, fur(380, 440)), B: amberB, mv: 'a' } };
+  let p = 'wool', n = 0, dist = 0, ry = 0, guess = 0, raf = 0, auto = 0, drag = null; const fly = [0, 0, 0], won = {};
+  const plus6 = Z => ZR.map(y => Z[0].map(x => plusM(x, y, 17)).join('')).join('');
+  function build(){ const q = PAIR[p], fixA = ZR.map(y => eDot('', ZA[1][0], y, 15)).join(''), fixB = ZR.map(y => ZB[1].map(x => eDot('', x, y, 15)).join('')).join('');
+    $('rstage').innerHTML = `<svg viewBox="110 236 860 632" role="img" aria-label="接觸處放大圖：左邊是${q.a}，右邊是${q.b}，各畫出 6 個正電荷和 6 個電子">` + stx(370, 290, q.a, 46, C_FG, 'middle') + stx(740, 290, q.b, 46, C_FG, 'middle') +
+      `<g id="rA">${q.A}${plus6(ZA)}${fixA}</g><g id="rB">${q.B}${plus6(ZB)}${fixB}</g>` + [0, 1, 2].map(k => `<g id="rm${k}">${eDot('', 0, 0, 15)}</g>`).join('') + `<text id="rcA" x="370" y="826" font-size="40" text-anchor="middle" fill="${C_FG}"></text><text id="rcB" x="740" y="826" font-size="40" text-anchor="middle" fill="${C_FG}"></text>${stx(958, 858, 'Walsh 老師 製作', 20, C_DIM, 'end')}</svg>`;
+    const h = $(q.mv === 'a' ? 'rA' : 'rB'); h.setAttribute('class', 'dragme');
+    h.onpointerdown = e => { if (auto) return; drag = [uy(e), ry]; h.setPointerCapture(e.pointerId); };
+    h.onpointermove = e => { if (!drag) return; move(cl(drag[1] + uy(e) - drag[0], -55, 55)); };
+    h.onpointerup = h.onpointercancel = () => { drag = null; wakeR(); }; }
+  const uy = e => { const r = $('rstage').firstChild.getBoundingClientRect(); return (e.clientY - r.top)*632/r.height; };
+  function move(y){ dist += Math.abs(y - ry); ry = y; if (dist > 220 && n < 3){ dist = 0; n++; fly[n - 1] = 0.001; textR(); } wakeR(); }
+  let last = 0;
+  function frameR(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; let busy = false;
+    if (auto){ const u = cl((now - auto)/1000, 0, 1); move(50*Math.sin(u*2*Math.PI)); if (u >= 1) auto = 0; busy = true; }
+    else if (!drag && Math.abs(ry) > 0.2){ ry *= Math.exp(-9*dt); busy = true; } else if (!drag) ry = 0;
+    fly.forEach((u, k) => { if (u > 0 && u < 1){ fly[k] = RED ? 1 : Math.min(1, u + dt/1.1); busy = true; } });
+    draw(); raf = busy || auto ? requestAnimationFrame(frameR) : 0; }
+  function draw(){ const m = PAIR[p].mv, oa = m === 'a' ? ry : 0, ob = m === 'b' ? ry : 0; $('rA').setAttribute('transform', `translate(0,${oa.toFixed(1)})`); $('rB').setAttribute('transform', `translate(0,${ob.toFixed(1)})`);
+    fly.forEach((u, k) => { const e = ez(u), x = ZA[1][1] + (ZX[k][0] + 6 - ZA[1][1])*e, y = (ZR[k] + oa)*(1 - e) + (ZX[k][1] + ob)*e; $('rm' + k).setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`); }); }
+  function wakeR(){ if (!raf){ last = performance.now(); raf = requestAnimationFrame(frameR); } }
+  function textR(){ const q = PAIR[p], b = q.b.replace('的橡皮', '');
+    $('rcA').textContent = `＋6　−${6 - n}`; $('rcB').textContent = `＋6　−${6 + n}`;
+    $('rstate').textContent = n === 0 ? '還沒摩擦：正、負電荷一樣多，兩個物體都不帶電（電中性）。' : n < 3 ? `電子從${q.a}轉移到${b}，原子核沒有移動。${q.a}少 ${n} 個電子，${b}多 ${n} 個電子。` : `${q.a}少 3 個電子，帶正電；${b}多 3 個電子，帶負電。兩個帶的電一樣多，電性相反，分開後再靠近會互相吸引。`;
+    if (n === 3) won[p] = true;
+    $('rq').textContent = `先猜一猜：摩擦以後，${b}會帶什麼電？`; press(['gP', 'gN'], guess > 0 ? 'gP' : guess < 0 ? 'gN' : '');
+    $('rans').textContent = !guess ? '' : n < 3 ? '摩擦看看，數一數電子。' : guess < 0 ? `猜對了：${b}得到電子，帶負電。` : `再想想：${b}多了 3 個電子，負電荷比正電荷多，所以帶負電。`;
+    goals('rgoal', [[won.wool, '毛布和氣球'], [won.glass, '絲絹和玻璃棒'], [won.amber, '毛皮和琥珀棒']], won.wool && won.glass && won.amber ? '三組都一樣：一個少幾個電子，另一個就多幾個電子。' : '');
+    $('rubgo').disabled = n >= 3; press(['pw', 'pg', 'pa'], { wool: 'pw', glass: 'pg', amber: 'pa' }[p]); }
+  function resetR(q){ p = q || p; n = 0; dist = 0; ry = 0; guess = 0; auto = 0; drag = null; fly.fill(0); build(); textR(); draw(); }
+  $('pw').onclick = () => resetR('wool'); $('pg').onclick = () => resetR('glass'); $('pa').onclick = () => resetR('amber'); $('rreset').onclick = () => resetR();
+  $('gP').onclick = () => { guess = 1; textR(); }; $('gN').onclick = () => { guess = -1; textR(); };
+  $('rubgo').onclick = () => { if (auto || n >= 3) return; dist = 60; auto = performance.now(); wakeR(); };   // one press = one electron
+  resetR();
+})();
+
+/* ===== 接觸起電 ===== */
+(function(){
+  const C = { sign: -1, d: 0, k: 0, q: 0, hold: 0, log: [] }, FARC = 330, wonC = {};
+  $('cstage').innerHTML = `<svg viewBox="-330 176 1130 650" role="img" aria-label="金屬球用棉線吊著，左邊是有絕緣把手的帶電金屬棒">` + rigC('lc', { rod: 1, inner: '<g id="ctk"></g>' }) + `<g id="cfly"></g><text id="crl" x="-310" y="230" font-size="42" fill="${C_FG}"></text>` + stx(560, 330, '棉線：絕緣體', 34, C_NOTE) + stx(-310, 640, '把手：絕緣體', 34, C_NOTE) + stx(780, 816, 'Walsh 老師 製作', 24, C_DIM, 'end') + '</svg>';
+  const sv = $('cstage').firstChild, rodG = $('lc-rod'), swG = $('lc-sw'); rodG.setAttribute('class', 'dragme'); rodG.insertAdjacentHTML('beforeend', '<g id="cmk"></g>');
+  let ang = 0, sx = -FARC, raf = 0, last = 0, drag = null, run = 0;
+  const close = () => cl((C.d - 0.25)/0.7, 0, 1), P = u => [HX + u[0]*RB, CY0 + u[1]*RB];
+  const rodP = s => [TPX - s*Math.cos(KA*RAD), TPY - s*Math.sin(KA*RAD)];
+  function marks(){ const i0 = C.q ? 4 : 0; $('cmk').innerHTML = tilt(TPX, TPY, KA, rowM('cq', C.sign, i0)); }
+  function balls(){ const r = 0.115*RB, m = (sg, u) => sg > 0 ? plusM(...P(u), 0.12*RB) : eDot('', ...P(u), r); let h = '';
+    if (!C.q) for (let i = 0; i < C.k; i++) h += m(-C.sign, S_L[i]) + m(C.sign, S_R[i]); else if (C.hold !== 1) (close() > 0.25 ? S_R : S_U).forEach(u => h += m(C.sign, u)); $('ctk').innerHTML = h; }
+  function log(s){ if (C.log[C.log.length - 1] !== s){ C.log.push(s); if (C.log.length > 8) C.log.shift(); } }
+  let shown = '';
+  function upd(){ const k = C.q ? 0 : Math.round(4*cl((C.d - 0.3)/0.5, 0, 1)); if (!C.q && C.k === 0 && k > 0) log('帶電金屬棒靠近球'); if (C.q && C.d < 0.25 && !C.hold) log('移走金屬棒');
+    C.k = C.hold ? C.k : k; const key = [C.k, C.q, C.hold, close() > 0.25, C.sign].join(); if (key !== shown){ shown = key; if (!C.hold){ balls(); marks(); } } textC(); wakeC(); }
+  function touchNow(){ C.hold = 1; const my = ++run, neg = C.sign < 0; log('球碰到金屬棒');                  // 4 electrons cross the contact point
+    const ends = S_L.map(u => rot(...P(u), HX, HY, TOUCH)), rp = [0, 1, 2, 3].map(j => rodP(R9.x0 + j*R9.step)); $('ctk').innerHTML = S_R.map(u => neg ? eDot('', ...P(u), 0.115*RB) : plusM(...P(u), 0.12*RB)).join('') + (neg ? S_L.map((u, j) => `<g id="cL${j}">${plusM(...P(u), 0.12*RB)}</g>`).join('') : '');
+    $('cfly').innerHTML = [0, 1, 2, 3].map(j => `<g id="cf${j}">${eDot('', 0, 0, 12)}</g>`).join(''); if (neg) [0, 1, 2, 3].forEach(j => { const e = $('cq' + j); if (e) e.style.opacity = 0; });
+    const t0 = performance.now(), step = RED ? 60 : 480, dur = RED ? 60 : 700;
+    (function go(now){ if (my !== run) return; let all = true; [0, 1, 2, 3].forEach(j => { const u = cl((now - t0 - j*step)/dur, 0, 1), a = neg ? rp[j] : ends[j], b = neg ? ends[j] : rp[j], c = [TPX, TPY], v = ez(u), q = v < 0.5 ? [a, c, v*2] : [c, b, v*2 - 1], g0 = $('cf' + j);
+        g0.setAttribute('transform', `translate(${(q[0][0] + (q[1][0] - q[0][0])*q[2]).toFixed(1)},${(q[0][1] + (q[1][1] - q[0][1])*q[2]).toFixed(1)})`); if (u >= 1){ g0.style.opacity = 0; const o = $(neg ? 'cL' + j : 'cq' + j); if (o) o.style.opacity = 0; } else all = false; });
+      if (!all) return requestAnimationFrame(go);
+      C.q = 4*C.sign; C.k = 0; C.hold = 0; wonC[C.sign] = true; $('cfly').innerHTML = ''; log('電子轉移後，球被推開'); shown = ''; upd(); })(t0); textC(); }
+  function frameC(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; const aT = C.hold ? TOUCH : C.q ? -12*close() : C.d > 0.96 ? TOUCH : 5*C.k/4, xT = -FARC*(1 - C.d), f = 1 - Math.exp(-(RED ? 60 : 6)*dt);
+    ang += (aT - ang)*f; sx += (xT - sx)*(1 - Math.exp(-14*dt)); if (C.q && !C.hold) ang = Math.min(ang, TOUCH);
+    swG.setAttribute('transform', `rotate(${ang.toFixed(2)} ${HX} ${HY})`); rodG.setAttribute('transform', `translate(${sx.toFixed(1)},${(sx*Math.tan(KA*RAD)).toFixed(1)})`);
+    if (!C.q && !C.hold && C.d > 0.96 && TOUCH - ang < 0.25 && Math.abs(xT - sx) < 1.5){ ang = TOUCH; C.d = 1; sx = 0; rodG.setAttribute('transform', 'translate(0,0)'); touchNow(); }
+    raf = Math.abs(aT - ang) + Math.abs(xT - sx) > 0.05 ? requestAnimationFrame(frameC) : 0; }
+  function wakeC(){ if (!raf){ last = performance.now(); raf = requestAnimationFrame(frameC); } }
+  function textC(){ const neg = C.sign < 0, sg = neg ? '負' : '正';
+    $('cstate').textContent = C.hold ? (neg ? '碰到了：電子從金屬棒移到球，抵消左端的正電荷。' : '碰到了：球左端的電子移到金屬棒上。') : C.q ? (close() > 0.25 ? `球${neg ? '得到' : '失去'}電子，帶${sg}電。金屬棒也還帶${sg}電，同性電荷互相排斥，球被推開。` : `球帶${sg}電，均勻分布在表面。和金屬棒的電性相同。`) :
+      C.k > 0 ? (neg ? '還沒碰到：靜電感應使左端帶正電、右端帶負電，球被吸過去。' : '還沒碰到：靜電感應使左端帶負電、右端帶正電，球被吸過去。') : '球不帶電（電中性）。把金屬棒拖過去，碰到球看看。';
+    goals('cgoal', [[wonC[-1], '用接觸的方法，讓球帶負電'], [wonC[1], '用接觸的方法，讓球帶正電']], wonC[1] && wonC[-1] ? '和感應起電比一比：同樣用帶負電的物體，球最後帶的電一樣嗎？' : '');
+    $('clog').innerHTML = C.log.map(x => `<li>${x}</li>`).join(''); $('crl').textContent = `金屬棒：帶${sg}電`; $('cdist').value = Math.round(C.d*100); press(['cN', 'cP'], neg ? 'cN' : 'cP'); }
+  const setC = d => { if (C.hold) return textC(); C.d = cl(d, 0, 1); upd(); };
+  const resetC = sg => { run++; Object.assign(C, { sign: sg || C.sign, d: 0, k: 0, q: 0, hold: 0, log: [] }); $('cfly').innerHTML = ''; ang = 0; sx = -FARC; shown = ''; upd(); };
+  const ux = e => { const r = sv.getBoundingClientRect(); return (e.clientX - r.left)*1130/r.width; };
+  rodG.addEventListener('pointerdown', e => { drag = [ux(e), C.d]; rodG.setPointerCapture(e.pointerId); });
+  rodG.addEventListener('pointermove', e => { if (drag) setC(drag[1] + (ux(e) - drag[0])/FARC); });
+  ['pointerup', 'pointercancel'].forEach(n => rodG.addEventListener(n, () => drag = null));
+  $('cdist').oninput = e => setC(e.target.value/100); $('cN').onclick = () => resetC(-1); $('cP').onclick = () => resetC(1); $('creset').onclick = () => resetC();
+  resetC(-1);
+})();
+
+/* ===== tabs ===== */
+(function(){ const T = { rub: 't-rub', induction: 't-ind', contact: 't-con' };
+  const go = (k, push) => { if (!T[k]) k = 'induction'; for (const q in T){ $('lab-' + q).hidden = q !== k; $(T[q]).setAttribute('aria-pressed', q === k); } if (push) history.replaceState(null, '', '#' + k); };
+  for (const q in T) $(T[q]).onclick = () => go(q, true);
+  addEventListener('hashchange', () => go(location.hash.slice(1))); go(location.hash.slice(1)); })();
+
 })();
 </script>
 </body>
