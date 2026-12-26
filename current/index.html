@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電流實驗室：電路與電流方向、電流的大小、安培計</title>
+<meta name="description" content="自己按開關，看通路和斷路；看電流和電子往哪裡移動；算每一秒通過多少電量；練習安培計的檔位和讀數。國中理化 電流 互動動畫。">
+<style>
+:root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:62ch}
+.lead,footer{color:var(--note)}
+button{font:inherit;font-weight:700;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.row>span{color:var(--note)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{border:2px solid var(--line);border-radius:10px;background:#151514;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage svg{display:block;width:100%}
+svg text{font-family:inherit;font-weight:700}
+.dragme{cursor:grab;touch-action:none}.dragme:active{cursor:grabbing}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.tabs button{font-size:18px}
+.st{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.5;min-height:3em}
+.gl{font-weight:700}
+.box{background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.box ul,.box ol{margin:0;padding-left:1.3em}
+#state{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.5;min-height:3em}
+#goal{font-weight:700}
+.win{color:var(--acc)}
+#qstate{font-size:clamp(18px,1.75vw,20px)}
+.num{display:flex;gap:10px;align-items:center;margin-top:6px}.num button{min-width:44px;padding:8px 0}.num input{flex:1;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:480px){.pair{grid-template-columns:1fr;gap:0}}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .15em}.fr i{display:block;font-style:normal;padding:0 .2em}.fr i+i{border-top:2px solid currentColor}
+label{display:block;font-weight:700}
+input[type=range]{width:100%;height:32px;accent-color:var(--fg)}
+footer{margin-top:24px;font-size:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tap{cursor:pointer}
+.tap:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>電流實驗室</h1>
+<p class="lead">三個實驗：接通電路、比較電流的大小、用安培計測量。選一個，自己動手做。</p>
+<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-cir">電路與電流方向</button><button id="t-siz">電流的大小</button><button id="t-amp">安培計</button></div>
+
+<section id="lab-circuit">
+<p class="lead">先猜猜看：現在只接了一條導線，燈泡會亮嗎？再動手接接看。</p>
+<div class="grid">
+  <div>
+    <div class="stage" id="astage"></div>
+    <div class="row"><button id="aw"></button><button id="as"></button><button id="af">把電池對調</button><button id="areset">重新開始</button></div>
+    <div class="row"><span>顯示</span><button id="a-i">電流</button><button id="a-e">電子</button><button id="a-b">兩個都看</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p>只接一條導線，燈泡會亮嗎？</p><div class="row"><button id="ag1">會亮</button><button id="ag0">不會亮</button></div><p id="aans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>現在的電路</h2><div id="astate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="agoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>紅色箭頭：電流的方向。藍色箭頭和藍點：電子移動的方向。</p><p>電池內部不是靠自由電子移動，這裡只看導線。電子的數目和速度不照比例。</p><p>真的動手做時，電路裡一定要有燈泡這類電器，不可以只用導線連接電池的兩極。</p></section>
+  </div>
+</div>
+</section>
+
+<section id="lab-size" hidden>
+<p class="lead">改變通過的電量和經過的時間，按「開始」，看每一秒通過多少電量。</p>
+<div class="grid">
+  <div>
+    <div class="stage" id="bstage"></div>
+    <div class="pair"><div class="box"><label for="bq">通過的電量：<span id="bqV"></span></label><input id="bq" type="range" min="1" max="12" step="1" value="6"></div><div class="box"><label for="bt">經過的時間：<span id="btV"></span></label><input id="bt" type="range" min="1" max="10" step="1" value="2"></div></div>
+    <div class="row"><button id="bgo">開始</button><button id="breset">重新開始</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p>甲導線通過 6 庫侖，乙導線通過 10 庫侖。哪一條的電流比較大？</p><div class="row"><button id="bg1">甲</button><button id="bg2">乙</button><button id="bg3">還不能判斷</button></div><p id="bans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>電流的大小</h2><div id="bstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="bgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>圖上 1 個藍點代表 1 庫侖的電子，實際上大約是 600 萬兆個。</p><p>電流是每一秒通過截面的電量。圖上每個點移動得一樣快，電流大的時候，同樣的時間通過比較多點。</p></section>
+  </div>
+</div>
+</section>
+
+<section id="lab-ammeter" hidden>
+<p class="lead">要量流過燈泡的電流，安培計要接在哪裡？選一種接法，按下開關看指針。</p>
+<div class="row"><span>安培計的接法</span><button id="w1">接在同一圈裡（串聯）</button><button id="w2">跨接在燈泡兩端（並聯）</button></div>
+<div class="row"><span>要測量的電路</span><button id="k0">電路 1</button><button id="k1">電路 2</button><button id="k2">電路 3</button><button id="k3">電路 4</button></div>
+<div class="grid">
+  <div>
+    <div class="stage" id="cstage"></div>
+    <div class="row"><span>導線接在</span><button id="p50">50 mA</button><button id="p500">500 mA</button><button id="p5">5 A</button></div>
+    <div class="row"><button id="csw"></button></div>
+  </div>
+  <div>
+    <section class="box"><h2>現在的安培計</h2><div id="cstate" class="st" aria-live="polite"></div></section>
+    <section class="box" id="cquiz"><h2>電流是多少？</h2><div class="row" id="copt"></div><p id="cans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>挑戰</h2><div id="cgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>先接最大的檔位，按下開關，再換成合適的檔位，最後讀出電流。換檔位以前，先拉起開關。</p><p>三排數字共用同一組刻度線。導線接哪個檔位，就讀哪一排。有些安培計標 5000，就是 5000 mA ＝ 5 A。</p><p>安培計要和待測的燈泡接在同一圈（串聯）。不可以和燈泡並聯，也不可以單獨接在電池兩端；這裡只是模擬，不要真的這樣接。</p></section>
+  </div>
+</div>
+</section>
+
+<footer>示意圖，數據是自編的理想化數據。國中理化　電流。<br>Walsh 老師 製作</footer>
+</main>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+/* series-kit.js — shared look for textbook series, 國中 and 高中 (single-file mode). Proven in 5-2 熱量／比熱, 功與熱, 核能.
+   Unit kits that build on this one (inline them right after common.js): nuclear-kit.js, energy-kit.js.
+   Copy to <project>/src/common.js for EVERY film of the series (same file, do not redraw the apparatus), then
+   set UNIT below. The template needs  __INLINE:common.js__  and  __INLINE:scenes.js__  (templates/series-template.html.tpl).
+   Names declared here must not be declared again in scenes.js. */
+const UNIT = '國中理化　第 4 章 基本的靜電現象與電路';
+const C_FG = '#F2F0EA', C_DIM = '#8E8B83', C_ACC = '#FF7A1A', C_LINE = '#3C3B38',
+      C_BLUE = '#6FC3FF', C_RED = '#FF7088', C_YEL = '#F5C542', C_GRN = '#7BD389', C_PUR = '#C9A8FF';
+const sb = s => `<span class="sb">${s}</span>`;
+const txt = (id, x, y, html, st = '') => `<div class="abs h" id="${id}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+// every frame: title (left-top), source chip under it, optional view tag
+function head(title, view){
+  return `<div class="title">${title}</div><div class="chip">${UNIT}</div>` +
+         (view ? `<div class="tag" style="left:60px;top:190px;font-size:40px;line-height:46px;color:#C9C5BB;border-color:#C9C5BB">${view}</div>` : '');
+}
+// playback-state tag, fixed top-right (right edge x 1840, top 84)
+const pbTag = (id, label, pause) => `<div class="pb h" id="${id}">${pause ? '<span class="pz"></span><span class="pz"></span>' : ''}${label}</div>`;
+// 5-second countdown big digits at (x,y); call cdAnim(id, t0)
+const countdown = (id, x, y) => [5,4,3,2,1].map(n => `<div class="abs h" id="${id}${n}" style="left:${x}px;top:${y}px;width:200px;text-align:center;font-size:120px;color:${C_DIM}">${n}</div>`).join('');
+function cdAnim(id, t0){ [5,4,3,2,1].forEach((n, i) => { tl.set('#'+id+n, {opacity:1}, t0 + i); tl.set('#'+id+n, {opacity:0}, t0 + i + 1); }); }
+// closing credits block (put in the last scene)
+const credits = id => txt(id, 60, 790,
+  `教材範圍：${UNIT}<br>本片為教學解說用，圖形皆重新繪製；標示「示意圖」處未依實際比例。`,
+  `font-size:28px;line-height:1.45;color:${C_DIM};white-space:normal;width:1500px`);
+// vertical/any arrow as one stroked path (for attr d updates)
+const arrowPath = (x1, y1, x2, y2, hl = 18) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), p = s => `${(x2 - hl*Math.cos(a+s)).toFixed(1)},${(y2 - hl*Math.sin(a+s)).toFixed(1)}`;
+  return `M${x1},${y1} L${x2},${y2} M${p(-0.45)} L${x2},${y2} L${p(0.45)}`;
+};
+// option cards row: opts = [['A','text'],...]; mark with opMark(id,L,'✓'|'×',t)
+function optCards(id, opts, x0, y, w = 400, h = 130, gap = 30){
+  return opts.map(([L, t], i) => `<div class="abs h" id="${id}${L}" style="left:${x0 + i*(w+gap)}px;top:${y}px;width:${w}px;height:${h}px;border:3px solid ${C_LINE};border-radius:12px;padding:14px 18px;white-space:normal;font-size:40px;line-height:1.3">(${L}) ${t}<span id="${id}${L}m" style="position:absolute;right:14px;top:6px;font-size:56px;opacity:0"></span></div>`).join('');
+}
+
+/* ===== heat kit: one look for the whole series. Every function returns an SVG string (put inside svg(...)); all ids are yours. ===== */
+const C_TEAL = '#4FD1B5', FONT = 'font-family="GenSekiGothic"';
+const f1 = v => (+v).toFixed(1);
+const stx = (x, y, s, fs, col = C_FG, anc = 'start', ex = '') => `<text x="${x}" y="${y}" font-size="${fs}" fill="${col}" text-anchor="${anc}" ${FONT} ${ex}>${s}</text>`;
+const ln = (x1, y1, x2, y2, col = C_FG, w = 4, ex = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${ex}/>`;
+const pa = (d, col = C_FG, w = 5, fill = 'none', ex = '') => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const g = (id, inner, hidden = true) => `<g id="${id}"${hidden ? ' style="opacity:0"' : ''}>${inner}</g>`;
+const DASH = 'stroke-dasharray="10 9"';
+// deterministic frame-by-frame update: fn(u) -> { selector: {attrs} }, u linear 0..1
+function frames(t0, dur, fn, fps = 30){ const n = Math.ceil(dur * fps); for (let i = 0; i <= n; i++){ const o = fn(i / n); for (const k in o) tl.set(k, { attr: o[k] }, t0 + dur * i / n); } }
+// number read-out, deterministic: fn(u) -> string
+function readout(sel, t0, dur, fn, fps = 10){ const n = Math.ceil(dur * fps); for (let i = 0; i <= n; i++) tl.set(sel, { textContent: fn(i / n) }, t0 + dur * i / n); }
+// beaker: cx = centre, base = bottom y, w/h = inner size, lv = 0..1 fill; water is neutral line-art (surface line + faint fill)
+function beaker(id, cx, base, w, h, lv, col = C_FG){
+  const L = cx - w/2, R = cx + w/2, T0 = base - h, s = base - h*lv;
+  return `<g id="${id}"><rect id="${id}-w" x="${L}" y="${f1(s)}" width="${w}" height="${f1(h*lv)}" fill="${col}" fill-opacity="0.14"/><line id="${id}-s" x1="${L}" x2="${R}" y1="${f1(s)}" y2="${f1(s)}" stroke="${col}" stroke-width="3"/>` +
+    pa(`M${L-14},${T0-10} L${L},${T0+6} V${base} H${R} V${T0+6} L${R+14},${T0-10}`) + `</g>`;
+}
+// electric hot plate, top surface at y; the heating line is yellow
+const hotplate = (id, cx, y, w) => `<g id="${id}">${ln(cx-w/2+16, y+5, cx+w/2-16, y+5, C_YEL, 8)}<rect x="${cx-w/2}" y="${y+10}" width="${w}" height="46" rx="8" fill="#2A2927" stroke="${C_FG}" stroke-width="4"/><circle cx="${cx+w/2-34}" cy="${y+33}" r="10" fill="none" stroke="${C_FG}" stroke-width="3"/></g>`;
+// thermometer: tube top y0, scale length len for Tmin..Tmax, bulb below; col = C_RED / C_BLUE / C_FG. Read-out text id = id+'-n'
+const thY = (o, T0) => o.y + 14 + o.len * (1 - (T0 - o.min) / (o.max - o.min));
+function thermoH(id, o, T0){ // o = {x, y, len, min, max, col, step(label step), fs}
+  const b = o.y + 14 + o.len + 34; let k = '';
+  if (o.step) for (let t = o.min; t <= o.max + 1e-6; t += o.step) k += ln(o.x-14, thY(o,t), o.x-30, thY(o,t), C_FG, 3) + stx(o.x-38, thY(o,t)+12, t, o.fs || 32, C_FG, 'end');
+  return `<g id="${id}">${k}<rect x="${o.x-12}" y="${o.y}" width="24" height="${b-o.y}" rx="12" fill="#121212" stroke="${C_FG}" stroke-width="4"/><circle cx="${o.x}" cy="${b}" r="22" fill="${o.col}" stroke="${C_FG}" stroke-width="4"/><rect id="${id}-c" x="${o.x-6}" y="${f1(thY(o,T0))}" width="12" height="${f1(b-thY(o,T0))}" fill="${o.col}"/></g>`;
+}
+const thSet = (id, o, T0) => ({ ['#'+id+'-c']: { y: f1(thY(o,T0)), height: f1(o.y + 14 + o.len + 34 - thY(o,T0)) } });   // use inside frames()
+// heat arrow (always yellow, solid, variable thickness); w <= 1 draws nothing. attrs for <path id fill=C_YEL>
+function heatD(x1, y1, x2, y2, w){ if (w <= 1) return 'M0,0'; const a = Math.atan2(y2-y1, x2-x1), L = Math.hypot(x2-x1, y2-y1), hl = Math.min(L*0.5, w*1.5+14), hw = w*0.95+8, c0 = Math.cos(a), s0 = Math.sin(a);
+  return 'M' + [[0,-w/2],[L-hl,-w/2],[L-hl,-hw],[L,0],[L-hl,hw],[L-hl,w/2],[0,w/2]].map(([u,v]) => f1(x1+u*c0-v*s0)+','+f1(y1+u*s0+v*c0)).join(' L') + 'Z'; }
+const heatArrow = (id, x1, y1, x2, y2, w, hidden = true) => `<path id="${id}" d="${heatD(x1,y1,x2,y2,w)}" fill="${C_YEL}"${hidden ? ' style="opacity:0"' : ''}/>`;
+// graph: o = {x0,y0 (origin px), w,h, xmin,xmax,ymin,ymax, xt:[ticks], yt:[ticks], xl, yl}; px(o,v), py(o,v). Axis groups: id-x, id-y (light them up separately)
+const px = (o, v) => o.x0 + o.w * (v - (o.xmin||0)) / (o.xmax - (o.xmin||0)), py = (o, v) => o.y0 - o.h * (v - (o.ymin||0)) / (o.ymax - (o.ymin||0));
+function axes(id, o, hidden = true){
+  return g(id+'-x', pa(arrowPath(o.x0, o.y0, o.x0+o.w+40, o.y0, 16), C_FG, 4) + (o.xt||[]).map(t => ln(px(o,t), o.y0, px(o,t), o.y0+10, C_FG, 3) + stx(px(o,t), o.y0+46, t, 34, C_FG, 'middle')).join('') + stx(o.x0+o.w+40, o.y0+92, o.xl, 38, C_FG, 'end'), hidden) +
+         g(id+'-y', pa(arrowPath(o.x0, o.y0, o.x0, o.y0-o.h-40, 16), C_FG, 4) + (o.yt||[]).map(t => ln(o.x0-10, py(o,t), o.x0, py(o,t), C_FG, 3) + stx(o.x0-18, py(o,t)+12, t, 34, C_FG, 'end')).join('') + stx(o.x0-20, o.y0-o.h-58, o.yl, 38, C_FG, 'start'), hidden);
+}
+const curveD = (o, fn, a, b, n = 60) => 'M' + Array.from({length: n+1}, (_, i) => { const v = a + (b-a)*i/n; return f1(px(o,v))+','+f1(py(o,fn(v))); }).join(' L');
+// draw a path on from t0 (needs pathLength="1" and stroke-dasharray="1 1" stroke-dashoffset="1"); for dashed lines reveal with a clipPath instead
+const drawOn = (sel, t0, dur, ease = 'none') => tl.fromTo(sel, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: dur, ease }, t0);
+
+/* ===== materials, marks, scene joins ===== */
+const BG = '#121212', C_OFF = '#5A5853', C_SAND = '#D9A86C';
+// fixed line styles per material (use in graphs AFTER the answer is known; quiz lines are all plain white)
+const GLY_DASH = 'stroke-dasharray="26 12"', FE_DASH = 'stroke-dasharray="10 9"', SAND_DASH = 'stroke-dasharray="3 13" stroke-linecap="round"';
+const E = s => D.scene[s][1];
+const CHK = (x, y, s = 1, col = C_GRN) => pa(`M${x},${y} l${14*s},${16*s} l${28*s},${-34*s}`, col, 8);
+const CRS = (x, y, r = 22, col = C_FG) => pa(`M${x-r},${y-r} L${x+r},${y+r} M${x+r},${y-r} L${x-r},${y+r}`, col, 9);
+const st = (id, x, y, s, fs, col = C_FG, anc = 'start', hidden = true) => g(id, stx(x, y, s, fs, col, anc), hidden);
+// scene without fades on the edge shared with its neighbour, so a common picture does not blink
+function sceneC(id, fi, fo){
+  const [a, b] = D.scene[id];
+  $(id).innerHTML = `<div class="inner" id="${id}-in"></div>`;
+  if (fi) tl.fromTo('#'+id+'-in', { opacity: 0 }, { opacity: 1, duration: 0.45 }, a);
+  if (fo) tl.to('#'+id+'-in', { opacity: 0, duration: 0.3 }, b - 0.3);
+  return $(id+'-in');
+}
+// thermometer: pass o.col = C_FG (white column, the series default); update with thSet inside frames()
+const thW = (id, o, T0) => thermoH(id, { ...o, col: C_FG }, T0);
+// heat block look: translucent yellow with a yellow frame, white text on top
+const HB = `fill="${C_YEL}" fill-opacity="0.26" stroke="${C_YEL}" stroke-width="4"`;
+const blink = (sel, t) => [0.15, 1, 0.15, 1].forEach((o, i) => tl.to(sel, { opacity: o, duration: 0.18 }, t + i*0.21));
+const pill = (id, x, y, w, t, hidden = true) => g(id, `<rect x="${x}" y="${y}" width="${w}" height="92" rx="46" fill="${C_FG}"/>` + stx(x + w/2, y + 67, t, 58, BG, 'middle'), hidden);
+// iron block: front face w x h with a small depth; cx centre, base = bottom y
+const ironBlock = (id, cx, base, w, h, d = w*0.22) => `<g id="${id}"><path d="M${f1(cx-w/2)},${f1(base-h)} l${f1(d)},${f1(-d*0.7)} h${f1(w)} l${f1(-d)},${f1(d*0.7)} Z M${f1(cx+w/2)},${f1(base-h)} l${f1(d)},${f1(-d*0.7)} v${f1(h)} l${f1(-d)},${f1(d*0.7)} Z" fill="#2A2927" stroke="${C_FG}" stroke-width="4" stroke-linejoin="round"/><rect x="${f1(cx-w/2)}" y="${f1(base-h)}" width="${f1(w)}" height="${f1(h)}" fill="#3C3B38" stroke="${C_FG}" stroke-width="4"/></g>`;
+// horizontal bar to scale: value v at k px per unit
+const barH = (id, x, y, v, k, h, col, op = 0.3) => `<rect id="${id}" x="${x}" y="${y}" width="${f1(v*k)}" height="${h}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="4"/>`;
+
+/* ===== small drawing helpers (every film used to re-declare these; do not declare them again in scenes.js) ===== */
+const BODY = '#2A2927', C_NOTE = '#C9C5BB';   // body fill of line-art devices; colour of small notes (C_DIM is too dark on a projector)
+const at = (x, y, inner, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${inner}</g>`;
+const rc = (x, y, w, h, r, col = C_FG, sw = 5, fill = 'none', ex = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" stroke="${col}" stroke-width="${sw}" fill="${fill}" ${ex}/>`;
+const ci = (x, y, r, col = C_FG, sw = 5, fill = 'none', ex = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" stroke="${col}" stroke-width="${sw}" fill="${fill}" ${ex}/>`;
+const dim = (sel, t, o = 0.35, d = 0.3) => tl.to(sel, { opacity: o, duration: d }, t);
+// one attribute tween, safe to seek
+const attrTo = (sel, a, b, t, d, ease = 'none') => tl.fromTo(sel, { attr: a }, { attr: b, duration: d, ease, immediateRender: false }, t);
+const note = (id, x, y, s, anc = 'start') => st(id, x, y, s, 40, C_NOTE, anc);               // small print: 40 px, keep it >= 3 s
+const arr = (id, x1, y1, x2, y2, w = 7, hl = 24, hidden = true) => g(id, pa(arrowPath(x1, y1, x2, y2, hl), C_FG, w), hidden);
+// white frame around a number that is being read out (never dim, blink or underline it: a line next to a number reads as a fraction bar)
+const boxMark = (id, x, y, w, h, hidden = true) => g(id, rc(x, y, w, h, 8, C_FG, 5), hidden);
+// captions: 、 and ， split a thought into tiny captions. joinCap(['大約只有二','三十焦耳'], '大約只有二、三十焦耳') joins them on screen only; audio_meta.json stays as is, so c() keeps its numbers
+const joinCap = (parts, s) => { const i = D.caps.findIndex((q, k) => parts.every((t, m) => D.caps[k+m] && D.caps[k+m][2] === t)); if (i < 0) throw new Error('caption not found: ' + s); D.caps.splice(i, parts.length, [D.caps[i][0], D.caps[i+parts.length-1][1], s]); };
+
+/* ===== motion kit: the ONE way things move in every film (references/style-spec.md section 4). Do not write other eases or durations for these jobs.
+   show(sel,t) text and cards: fade + rise 22 px, 0.45 s, power3.out      fade(sel,t) pictures, charts, devices: fade only, 0.4 s
+   hide(sel,t) leave, 0.3 s                                               (these three come from EM.anim, already in the template) */
+const MO = { step: 0.12, turn: 0.3, mark: 0.2, move: 0.8, dim: 0.35, wait: 0.22 };
+// many things one after another (stagger); kind = show (text) or fade (pictures)
+const chain = (sels, t, kind = fade, step = MO.step) => sels.forEach((q, i) => kind(q, t + i*step));
+// hand over the picture: old batch leaves, new batch enters 0.1 s before the old one is gone (never an empty frame)
+const turn = (off, on, t, kind = fade) => { off.forEach(q => hide(q, t, MO.turn)); on.forEach(q => kind(q, t + MO.turn - 0.1)); };
+// focus: the part being talked about is bright, the others wait at 0.35 (never lower than that when they have been explained)
+const focus = (on, offs, t) => { tl.to(on, { opacity: 1, duration: MO.turn }, t); offs.forEach(q => dim(q, t, MO.dim, MO.turn)); };
+// a panel whose turn has not come yet waits at 0.22, so half of the frame is never empty
+const waitIn = (sel, t0, t1) => { tl.fromTo(sel, { opacity: 0 }, { opacity: MO.wait, duration: 0.4 }, t0); tl.to(sel, { opacity: 1, duration: 0.45 }, t1); };
+// visible only from t0 to t1: boxMark around a number being read out, playback tags, temporary notes
+const during = (sel, t0, t1) => { fade(sel, t0, MO.mark); hide(sel, t1 - MO.mark, MO.mark); };
+// move from one place to another (group drawn at its START position, no transform on it): always power2.inOut
+const slide = (sel, dx, dy, t, d = MO.move) => tl.fromTo(sel, { x: 0, y: 0 }, { x: dx, y: dy, duration: d, ease: 'power2.inOut', immediateRender: false }, t);
+// draw a line / arrow / curve on: make the path with drawPa, start with drawOn. Reading speed 0.5 to 1.2 s; a curve that follows narration uses its length
+const drawPa = (id, d, col = C_FG, w = 5) => pa(d, col, w, 'none', `id="${id}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"`);
+// playback tags: only these five wordings exist. Use with during(), shown exactly while the state lasts
+const PB = { slow: ['▶ 慢動作播放'], fast: ['▶ 快轉播放'], lapse: ['▶ 縮時播放'], hold: ['暫停講解', true], think: ['暫停思考', true] };
+const pb = (id, kind) => pbTag(id, ...PB[kind]);
+// quiz: HTML for the tag + 5..1 digits, and the call that runs it. t0 = end of the question's speech; the line needs --pause N=5 in add_pauses.py
+const quiz = (id, x, y) => pb(id + '-pb', 'think') + countdown(id + '-cd', x, y);
+const quizRun = (id, t0) => { tl.set('#' + id + '-pb', { opacity: 1 }, t0); cdAnim(id + '-cd', t0); };
+// conclusion: the only orange thing in the frame; one line, 72 px or more, last to enter, stays to the end of the scene
+const concl = (id, x, y, s, fs = 76, anc = 'middle') => st(id, x, y, s, fs, C_ACC, anc);
+
+/* static-kit.js — 靜電感應／感應起電 shared drawings (inline after common.js). Red ＋ and blue ●− as in bao113-26.
+   Sections (big ball): 12 nuclei PP (never move) + 12 electrons. Simplified ball: only the charges that are not cancelled, 4 per end.
+   Positive swing angle = ball leans to the LEFT. */
+const VIEW = '示意圖', VIEWX = '放大剖面圖（只看球的裡面）';
+const C_METAL = '#6E6A60', C_NECK = '#55524C', C_INS = '#33291C', C_SOIL = '#26231F', C_PEB = '#57544D';
+const RAD = Math.PI/180;
+/* ----- charges ----- */
+const plusM = (x, y, h, w) => pa(`M${f1(x-h)},${f1(y)} H${f1(x+h)} M${f1(x)},${f1(y-h)} V${f1(y+h)}`, C_RED, w || f1(Math.max(4, 0.36*h)));
+const eDot = (id, x, y, r, hidden = false) => `<g${id ? ` id="${id}"` : ''}${hidden ? ' style="opacity:0"' : ''}><g${id ? ` id="${id}-j"` : ''}><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${C_BLUE}"/>` + ln(f1(x - 0.52*r), f1(y), f1(x + 0.52*r), f1(y), BG, f1(Math.max(2.5, 0.28*r))) + `</g></g>`;
+const PP = [[-0.68,-0.2],[-0.24,-0.2],[-0.68,0.2],[-0.24,0.2],[-0.3,-0.6],[-0.3,0.6],[0.2,-0.2],[0.62,-0.2],[0.2,0.2],[0.62,0.2],[0.16,-0.6],[0.16,0.6]];
+const EL = PP.map(([x, y]) => [x + 0.17, y]);                     // neutral ball: electron i sits beside nucleus i (0–5 left half, 6–11 right half)
+const MOVR = { 0: [0.6,-0.42], 2: [0.6,0.42], 4: [0.6,0], 5: [0.85,0] };          // negative rod on the left: 4 electrons go right
+const MOVL = { 7: [-0.62,-0.44], 9: [-0.62,0.44], 10: [-0.6,0], 11: [-0.87,0] };  // positive rod on the left: 4 electrons go left
+const nuclei = (cx, cy, R) => PP.map(([x, y]) => plusM(cx + x*R, cy + y*R, 0.085*R)).join('');
+const pinsAll = (cx, cy, R) => PP.map(([u, v]) => { const x = cx + u*R, y = cy + v*R, h = 0.085*R, q = u < -0.5 ? 1 : -1; return ln(f1(x), f1(y), f1(x + q*1.1*h), f1(y - 1.1*h), C_NOTE, 5) + ci(x + q*1.35*h, y - 1.35*h, f1(0.5*h), C_NOTE, 0, C_NOTE); }).join('');
+const eR = R => 0.07*R;
+// electrons of a section; m = null | MOVR | MOVL : already moved
+const elecs = (p, cx, cy, R, m) => EL.map((q, i) => { const [x, y] = (m && m[i]) || q; return eDot(p + i, cx + x*R, cy + y*R, eR(R)); }).join('');
+const moveE = (p, m, R, t, back = false, d = 1.4) => Object.keys(m).forEach((i, k) => { const dx = (m[i][0] - EL[i][0])*R, dy = (m[i][1] - EL[i][1])*R; slide('#' + p + i, back ? -dx : dx, back ? -dy : dy, t + k*0.25, d); });
+// simplified ball: unit positions of the 4 charges at the left end, right end, and spread evenly
+const S_L = [[-0.52,-0.6],[-0.75,-0.2],[-0.75,0.2],[-0.52,0.6]], S_R = S_L.map(([x, y]) => [-x, y]), S_U = [[-0.56,-0.56],[0.56,-0.56],[0.56,0.56],[-0.56,0.56]];
+const plusS = (id, cx, cy, R, S, hidden = false) => S.map(([x, y], k) => g(id + k, plusM(cx + x*R, cy + y*R, 0.12*R), hidden)).join('');
+const minusS = (id, cx, cy, R, S, hidden = false) => S.map(([x, y], k) => eDot(id + k, cx + x*R, cy + y*R, 0.115*R, hidden)).join('');
+const ids = (id, n = 4) => Array.from({ length: n }, (_, k) => '#' + id + k);
+/* ----- ball, string, stand ----- */
+const ballSVG = (p, cx, cy, R) => `<defs><radialGradient id="${p}-gr" cx="0.36" cy="0.32" r="0.78"><stop offset="0" stop-color="${C_METAL}"/><stop offset="1" stop-color="${BODY}"/></radialGradient></defs>` + ci(cx, cy, R, C_FG, 5, `url(#${p}-gr)`) +
+  `<ellipse cx="${f1(cx - 0.5*R)}" cy="${f1(cy - 0.76*R)}" rx="${f1(0.13*R)}" ry="${f1(0.05*R)}" transform="rotate(-34 ${f1(cx - 0.5*R)} ${f1(cy - 0.76*R)})" fill="${C_FG}" fill-opacity="0.35"/>`;
+const stringSVG = (x, y0, y1) => ln(x, y0, x, y1, C_FG, 5) + ln(x, y0, x, y1, C_PEB, 5, 'stroke-dasharray="2 9"');      // twisted cotton string
+// ball on a string, drawn hanging straight down and rotated about the hook (hx, hy); inner = charges in the straight-down position
+const pend = (p, hx, hy, L, R, inner, a = 0) => `<g id="${p}-sw" transform="rotate(${a} ${hx} ${hy})">` + stringSVG(hx, hy, hy + L - R - 14) + ci(hx, hy + L - R - 8, 9, C_FG, 4) + ballSVG(p, hx, hy + L, R) + inner + `</g>`;
+const swing = (p, hx, hy, a0, a1, t, d = 1.1) => frames(t, d, u => { const e = u < 0.5 ? 2*u*u : 1 - 2*(1-u)*(1-u); return { ['#' + p + '-sw']: { transform: `rotate(${(a0 + (a1 - a0)*e).toFixed(2)} ${hx} ${hy})` } }; });
+const release = (p, hx, hy, a0, t, d = 2.6) => frames(t, d, u => ({ ['#' + p + '-sw']: { transform: `rotate(${(a0*Math.exp(-3*u)*Math.cos(2*Math.PI*2*u)*(1 - u*u)).toFixed(2)} ${hx} ${hy})` } }));   // swings back and settles
+const rot = (x, y, hx, hy, a) => { const c0 = Math.cos(a*RAD), s0 = Math.sin(a*RAD), dx = x - hx, dy = y - hy; return [hx + dx*c0 - dy*s0, hy + dx*s0 + dy*c0]; };
+// laboratory stand: base plate, pole, clamp and arm that ends above the hook
+const standR = (xp, yb, hx, gy) => rc(xp - 7, yb - 30, 14, gy - 18 - yb + 30, 6, C_FG, 4, C_NECK) + rc(xp - 74, gy - 20, 190, 20, 6, C_FG, 4, BODY) + rc(xp - 34, yb - 9, hx - xp + 60, 18, 8, C_FG, 4, C_NECK) + rc(xp - 20, yb - 22, 40, 44, 7, C_FG, 4, BODY) + ln(xp + 20, yb + 2, xp + 34, yb + 2, C_FG, 7) + pa(`M${hx - 9},${yb + 9} v8 q9,12 18,0 v-8`, C_FG, 4);
+const tableLn = (x0, x1, y) => ln(x0, y, x1, y, C_FG, 5) + ln(x0, y + 16, x1, y + 16, C_LINE, 4);
+function groundSVG(x0, x1, gy, h, skip = 99999, skip1 = 99999){
+  let s = `<rect x="${x0}" y="${gy}" width="${x1 - x0}" height="${h}" fill="${C_SOIL}"/>`;
+  for (let i = 0; i < Math.floor((x1 - x0)/70); i++){ const x = x0 + 30 + i*70 + (i*29 % 23), y = gy + 18 + (i*37 % (h - 30)); if (x > skip - 24 && x < skip1 + 24) continue;
+    s += `<ellipse cx="${x}" cy="${y}" rx="${9 + i % 3*3}" ry="5" fill="none" stroke="${C_PEB}" stroke-width="2"/>`; }
+  return s + ln(x0, gy, x1, gy, C_FG, 5); }
+/* ----- charged bodies: tip (near the ball) at 0,0; the body runs to the left, tilted up by a degrees ----- */
+const tilt = (x, y, a, inner) => `<g transform="translate(${x},${y}) rotate(${a})">${inner}</g>`;
+const marksOn = (sign, k, n, step, x0) => Array.from({ length: n }, (_, i) => sign > 0 ? plusM(-(x0 + i*step)*k, 0, 10*k, f1(4*k)) : eDot('', -(x0 + i*step)*k, 0, 10*k)).join('');
+const plasticRod = (k = 1, L = 330) => rc(-L*k, -19*k, L*k, 38*k, 19*k, C_FG, 5, BODY) + ln(-(L-110)*k, -9*k, -26*k, -9*k, C_PEB, 3) + rc(-L*k, -23*k, 92*k, 46*k, 10*k, C_FG, 5, '#1C1C1B') + [18, 36, 54, 72].map(x => ln(-(L - x)*k, -20*k, -(L - x)*k, 20*k, C_PEB, 3)).join('') + marksOn(-1, k, 4, 46, 30);
+const glassRod = (k = 1, L = 330) => rc(-L*k, -18*k, L*k, 36*k, 18*k, C_FG, 4, C_FG, 'fill-opacity="0.12"') + pa(`M${-(L-24)*k},${-10*k} H${-200*k} M${-186*k},${-10*k} h${24*k}`, C_FG, 4, 'none', 'stroke-opacity="0.75"') + pa(`M${-(L-14)*k},${8*k} q${-7*k},${-8*k} 0,${-16*k}`, C_FG, 3) + marksOn(1, k, 4, 46, 30);
+const ruler = (k = 1, L = 330) => rc(-L*k, -27*k, L*k, 54*k, 5*k, C_FG, 4, C_FG, 'fill-opacity="0.12"') + Array.from({ length: Math.floor((L - 24)/11) }, (_, i) => ln(f1(-(12 + i*11)*k), 27*k, f1(-(12 + i*11)*k), f1((i % 5 ? 18 : 12)*k), C_FG, 2.5)).join('') + ci(-(L - 20)*k, -8*k, 7*k, C_FG, 3) + `<g transform="translate(0,${-8*k})">${marksOn(-1, k, 4, 46, 30)}</g>`;
+/* ----- hand, forearm, person (same drawing as 113-26) ----- */
+const HROT = -20, CS20 = Math.cos(20*RAD), SN20 = Math.sin(20*RAD);
+const cap = (d, w) => pa(d, C_FG, w + 9) + pa(d, BODY, w);
+const HAND = pa('M40,-16 Q60,-27 96,-25 L124,-21 L124,31 Q94,42 62,38 Q44,32 40,-16 Z', C_FG, 4, BODY) + [[46,9],[48,20],[53,30]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6.5" fill="${BODY}" stroke="${C_FG}" stroke-width="3"/>`).join('') + cap('M102,-15 L62,-9', 13) + pa('M66,-13 q-5,2 -4,7', C_FG, 2) + cap('M6,0 L46,0', 14) + pa('M9,-4 q5,-1 9,2', C_FG, 2);
+const handSVG = (x, y, k = 1) => `<g transform="translate(${f1(x)},${f1(y)}) rotate(${HROT}) scale(${k})">${HAND}</g>`;
+const wristOf = (x, y, k = 1, a = 20) => [x + 122*k*Math.cos(a*RAD), y - 122*k*Math.sin(a*RAD)];      // a = hand direction, degrees above the horizontal (90: hanging down)
+const armD = (wx, wy, a, b) => `M${f1(wx + a*CS20)},${f1(wy - a*SN20)} L${f1(wx + b*CS20)},${f1(wy - b*SN20)}`;
+const forearm = (x, y, k, L) => { const [wx, wy] = wristOf(x, y, k), cx0 = wx + 66*k*CS20, cy0 = wy - 66*k*SN20;
+  return cap(armD(wx, wy, -4*k, 80*k), 34*k) + cap(armD(wx, wy, 62*k, L), 52*k) + pa(`M${f1(cx0 - 27*k*SN20)},${f1(cy0 - 27*k*CS20)} L${f1(cx0 + 27*k*SN20)},${f1(cy0 + 27*k*CS20)}`, C_FG, f1(4*k)); };
+const handArm = (x, y, k, L) => forearm(x, y, k, L) + handSVG(x, y, k);
+/* ----- the grounding rig (film 2). Rig coordinates; draw it inside at(RX, 0, …). Ball leans 12° to the left while the rod is near ----- */
+const RX = 140, GY = 770, HX = 469, HY = 232, LP = 235, RB = 105, LEAN = 12, CX0 = HX, CY0 = HY + LP;
+const [CX1, CY1] = rot(CX0, CY0, HX, HY, LEAN);                                   // leaned ball centre
+const cpOf = (cx, cy, R = RB) => [cx + R*Math.cos(10*RAD), cy + R*Math.sin(10*RAD)];
+const [CPX, CPY] = cpOf(CX1, CY1), [CP0X, CP0Y] = cpOf(CX0, CY0);                                                // finger contact, leaned ball
+const cpIn = rot(CPX, CPY, HX, HY, -LEAN);                                        // the same point in the un-rotated pendulum drawing
+const TIP = [282, 456], TA = 10;
+const rigBody = (id) => g(id, cap('M836,336 L846,470', 24) + ci(847, 484, 13, C_FG, 4, BODY) + cap('M820,520 L830,748', 28) + pa('M814,748 h34 q14,4 14,14 v8 h-60 Z', C_FG, 4, BODY) + cap('M800,298 L800,324', 20) +
+  pa('M760,322 Q800,308 840,322 L848,344 L840,528 L760,528 L752,344 Z', C_FG, 5, BODY) + cap('M780,520 L772,748', 28) + pa('M788,748 h-32 q-20,4 -24,14 v8 h56 Z', C_FG, 4, BODY) + ln(760, 500, 840, 500, C_FG, 3) +
+  ci(800, 270, 32, C_FG, 5, BODY) + pa('M772,256 Q782,230 808,236 Q830,242 832,268', C_FG, 4) + pa('M769,268 l-7,9 l7,2', C_FG, 3), false);
+// reaching arm: shoulder fixed, fingertip at (x, y); the elbow is solved so both arm lengths stay the same
+const SHO = [784, 342], AU = 76, AF = 96;
+const elbow = (x, y, a0 = 20, k = 1) => { const [wx, wy] = wristOf(x, y, k, a0), dx = wx - SHO[0], dy = wy - SHO[1], d = Math.min(Math.hypot(dx, dy), AU + AF - 0.5), a = (AU*AU - AF*AF + d*d)/(2*d), h = Math.sqrt(Math.max(0, AU*AU - a*a)), D0 = Math.hypot(dx, dy), ux = dx/D0, uy = dy/D0; return [SHO[0] + a*ux + h*uy, SHO[1] + a*uy - h*ux]; };
+const armDs = (x, y, a = 20, k = 1) => { const [wx, wy] = wristOf(x, y, k, a), [ex, ey] = elbow(x, y, a, k); return [`M${SHO[0]},${SHO[1]} L${f1(ex)},${f1(ey)}`, `M${f1(wx - 4*Math.cos(a*RAD))},${f1(wy + 4*Math.sin(a*RAD))} L${f1(ex)},${f1(ey)}`, `translate(${f1(x)},${f1(y)}) rotate(${f1(-a)}) scale(${k.toFixed(3)})`]; };
+const armTouch = (id, hidden = true, x = CPX, y = CPY, a = 20, k0 = 1) => { const [u, f, h] = armDs(x, y, a, k0), P = (k, d, col, w) => pa(d, col, w, 'none', `id="${id}-${k}"`);
+  return g(id, P('u1', u, C_FG, 49) + P('u2', u, BODY, 40) + P('f1', f, C_FG, 39) + P('f2', f, BODY, 30) + `<g id="${id}-h" transform="${h}">${HAND}</g>`, hidden); };
+const armSet = (id, x, y, a = 20, k0 = 1) => { const [u, f, h] = armDs(x, y, a, k0), q = '#' + id + '-'; return { [q+'u1']: { d: u }, [q+'u2']: { d: u }, [q+'f1']: { d: f }, [q+'f2']: { d: f }, [q+'h']: { transform: h } }; };
+const ease2 = u => u < 0.5 ? 2*u*u : 1 - 2*(1-u)*(1-u);
+const HANG = [780, 608, 90, 0.8];                                                      // fingertip and hand direction when the arm hangs down
+const armMix = (e, x = CPX, y = CPY) => [HANG[0] + (x - HANG[0])*e, HANG[1] + (y - HANG[1])*e, 90 - 70*e, 0.8 + 0.2*e];      // e: 0 hanging .. 1 touching
+const reach = (id, t) => frames(t, 1.1, u => armSet(id, ...armMix(ease2(u))));
+const letGo = (id, t) => frames(t, 1.1, u => armSet(id, ...armMix(1 - ease2(u))));
+const pers = (p, touch) => rigBody(p + '-bd') + (touch ? armTouch(p + '-at', false) : armTouch(p + '-at', false, ...HANG));
+// path body: finger -> shoulder -> foot -> ground. rev = true: electrons leave (down); false: they come up
+// o.quiet: no direction arrows (only 'connected to the ground'); o.direct: bent arm, skip the shoulder so the path does not fold back
+const flowPts = (x, y, direct) => { const e = elbow(x, y), w = wristOf(x, y); return [[780,818],[774,764],[775,640],[781,528], ...(direct ? [] : [[792,430],[788,346]]), e, w, [x + 38*CS20, y - 38*SN20]].map(q => q.map(v => +f1(v))); };
+const chev = (x, y, ang, s = 14) => { const a = ang*RAD, p = q => `${f1(x - s*Math.cos(a+q))},${f1(y - s*Math.sin(a+q))}`; return pa(`M${p(-0.7)} L${f1(x)},${f1(y)} L${p(0.7)}`, C_FG, 5); };
+const flowSVG = (id, rev, hidden = true, x = CPX, y = CPY, o = {}) => { const P0 = flowPts(x, y, o.direct), n0 = P0.length, e = P0[n0 - 3], w = P0[n0 - 2], m = [(e[0] + w[0])/2, (e[1] + w[1])/2], an = Math.atan2(w[1] - e[1], w[0] - e[0])/RAD;
+  return g(id, `<path id="${id}-p" d="M${(rev ? [...P0].reverse() : P0).map(q => q.join(',')).join(' L')}" stroke="${C_FG}" stroke-width="6" fill="none" stroke-dasharray="14 12" stroke-linecap="round"/>` + g(id + '-c', rev ? chev(776, 650, 90) + (o.direct ? '' : chev(791, 450, 92)) + chev(...m, an + 180) : chev(776, 610, -90) + (o.direct ? '' : chev(791, 420, -92)) + chev(...m, an), !!o.quiet), hidden); };
+const dashArrow = (x0, x1, y) => ln(x0, y, x1 - 16, y, C_FG, 5, DASH) + pa(`M${x1 - 20},${y - 13} L${x1},${y} L${x1 - 20},${y + 13}`, C_FG, 5);
+const flowRun = (id, t, d) => attrTo(`#${id}-p`, { 'stroke-dashoffset': 0 }, { 'stroke-dashoffset': f1(-60*d) }, t, d);
+const gndSym = (x, y, k = 1) => pa(`M0,${-34*k} V0 M${-34*k},0 H${34*k} M${-22*k},${14*k} H${22*k} M${-10*k},${28*k} H${10*k}`, C_FG, 6, 'none', `transform="translate(${x},${y})"`);
+/* ----- legends ----- */
+const legN = (id, x, y, hidden = true) => g(id, plusM(x + 16, y - 14, 14) + stx(x + 42, y, '原子核', 40) + eDot('', x + 214, y - 14, 15) + stx(x + 240, y, '電子', 40), hidden);
+const legS = (id, x, y, hidden = true, blank = false) => g(id, plusM(x + 16, y - 14, 14) + stx(x + 44, y, '缺少電子，帶正電', 40) + eDot('', x + 16, y + 42, 15) + stx(x + 44, y + 56, '多出電子，帶負電', 40) + (blank ? ci(x + 16, y + 98, 14, C_FG, 3, BODY) + stx(x + 44, y + 112, '空白：正負電荷一樣多', 40) : ''), hidden);
+// a label with a frame around one half of the ball
+const halfBox = (id, cx, cy, R, left) => g(id, pa(left ? `M${cx - 8},${cy - R - 14} H${cx - R - 14} V${cy + R + 14} H${cx - 8}` : `M${cx + 8},${cy - R - 14} H${cx + R + 14} V${cy + R + 14} H${cx + 8}`, C_FG, 4, 'none', DASH));
+
+/* ----- rig builder for film 2: o = { a: lean, inner, body: 'ruler' | 'glass' | null, tipX, p2: person drawn, path } ----- */
+const rig2 = (p, o) => groundSVG(-80, 940, GY, 80, 20, 290) + standR(190, 212, HX, GY) + pend(p, HX, HY, LP, RB, o.inner || '', o.a || 0) +
+  (o.body ? g(p + '-rod', tilt(o.tipX || TIP[0], TIP[1], TA, o.body === 'ruler' ? ruler(1, 300) : glassRod(1, 245)), false) : '') + (o.person || '');
+const BB = { x0: -80, y0: 165, x1: 940, y1: 850 };
+const rigAt = (x, y, k, inner) => at(f1(x - BB.x0*k), f1(y - BB.y0*k), inner, k);
+// four steps in the right column; the current one is framed, the others wait
+const STEP = ['① 靜電感應', '② 接地', '③ 移走接地', '④ 移走帶電體'];
+const steps = (p, cur) => STEP.map((s0, i) => `<g opacity="${i === cur ? 1 : 0.35}">` + stx(1140, 256 + i*68, s0, 46) + (i === cur ? rc(1120, 256 + i*68 - 48, 380, 64, 8, C_FG, 4) : '') + '</g>').join('');
+// electron that comes in at the finger, meets a ＋ and both disappear (cancelled)
+const meet = (eid, pid, S, t) => { const R = RB; fade(eid, t, MO.mark); slide(eid, HX + S[0]*R - cpIn[0] + 14, CY0 + S[1]*R - cpIn[1], t + 0.15, 0.8); hide(eid, t + 1.05, 0.25); hide(pid, t + 1.05, 0.25); };
+const bye = (q, sid) => hide(q, E(sid) - 0.3);
+
+/* cur-kit.js — 電路、電流、安培計 drawings (inline after common.js + static-kit.js). Current = red arrows, electrons = blue arrows and dots. */
+const C_WIRE = '#D8D4C8', C_BRASS = '#B08D3C', C_PLATE = '#1F1E1C', C_GLOW = '#FFD75E', C_INK = '#1B1A18';
+const wire = (id, d, hidden = false, w = 9) => g(id, pa(d, C_WIRE, w), hidden);
+/* ----- cell: + nub on the left; terminals at cx -/+ 135. flip = + on the right ----- */
+const cellG = (cx, y, flip = false, marks = true) => `<g transform="translate(${cx},${y}) scale(${flip ? -1 : 1},1)">` + rc(-128, -15, 16, 30, 4, C_FG, 4, '#A8A396') + rc(-114, -42, 228, 84, 12, C_FG, 5, C_PLATE) + pa('M-112,-32 Q-112,-40 -104,-40 H-52 V40 H-104 Q-112,40 -112,32 Z', 'none', 0, C_BRASS) + ln(-52, -40, -52, 40, C_FG, 3) + rc(112, -20, 8, 40, 2, C_FG, 3, '#A8A396') + ln(-88, -26, 92, -26, '#ffffff', 4, 'stroke-opacity="0.22"') + ln(-150, 0, -128, 0, C_WIRE, 9) + ln(120, 0, 150, 0, C_WIRE, 9) + `</g>` +
+  (marks ? plusM(cx + (flip ? 82 : -82), y, 17, 8) + ln(cx + (flip ? -84 : 84) - 17, y, cx + (flip ? -84 : 84) + 17, y, C_BLUE, 8) : '');
+/* ----- small bulb in a lamp holder; wire level y, terminals at cx -/+ 105. id-on = the lit layer ----- */
+const GLASS = 'M-22,-66 C-24,-84 -58,-100 -58,-138 A58,58 0 1 1 58,-138 C58,-100 24,-84 22,-66 Z', FIL = 'M-14,-70 L-26,-134 l8,-10 l8,12 l8,-12 l8,12 l8,-12 l8,12 l4,-6 L14,-70';
+const bulbG = (id, cx, y, on = false) => at(cx, y, rc(-122, -8, 244, 34, 6, C_FG, 4, C_PLATE) + rc(-112, -20, 22, 14, 3, C_FG, 3, C_BRASS) + rc(90, -20, 22, 14, 3, C_FG, 3, C_BRASS) + pa('M-90,-12 H-34 M90,-12 H34', C_BRASS, 6) + rc(-34, -34, 68, 28, 4, C_FG, 4, BODY) +
+  rc(-24, -68, 48, 36, 5, C_FG, 4, C_BRASS) + pa('M-24,-58 L24,-52 M-24,-47 L24,-41', C_INK, 3) + pa(GLASS, C_FG, 5, C_FG, 'fill-opacity="0.07"') + pa(FIL, C_NOTE, 4) + pa('M-38,-160 Q-32,-178 -14,-184', C_FG, 4, 'none', 'stroke-opacity="0.6"') +
+  `<g id="${id}-on"${on ? '' : ' style="opacity:0"'}>` + pa(GLASS, C_FG, 5, '#FFE9A8', 'fill-opacity="0.8"') + pa(FIL, '#E08A00', 6) + `</g>`);
+/* ----- knife switch, hinge on the right; terminals at cx -/+ 105; blade angle a: 0 closed, 38 open ----- */
+const swG = (id, cx, y, a = 0) => at(cx, y, rc(-122, 2, 244, 30, 6, C_FG, 4, C_PLATE) + rc(-112, -10, 22, 14, 3, C_FG, 3, C_BRASS) + rc(90, -10, 22, 14, 3, C_FG, 3, C_BRASS) + pa('M-90,-2 H-64 M90,-2 H64', C_BRASS, 6) + pa('M-72,4 V-26 M-58,4 V-26', C_BRASS, 7) + pa('M58,4 V-20 h14 V4 Z', C_FG, 3, C_BRASS) +
+  `<g id="${id}-bl" transform="rotate(${a} 65 -14)">` + rc(-80, -20, 146, 11, 3, C_FG, 3, '#C9B06A') + rc(-138, -28, 62, 27, 12, C_FG, 4, BODY) + `</g>` + ci(65, -14, 6, C_FG, 3, BODY));
+const swSet = (id, a) => ({ [`#${id}-bl`]: { transform: `rotate(${f1(a)} 65 -14)` } });
+const swMove = (id, a0, a1, t, d = 0.6) => frames(t, d, u => swSet(id, a0 + (a1 - a0)*ease2(u)));
+const lit = (id, t, on = true) => tl.to(`#${id}-on`, { opacity: on ? 1 : 0, duration: 0.15 }, t);
+/* ----- THE circuit of the series: bulb on top, cell bottom left (+ on the left), switch bottom right ----- */
+const LP0 = { l: 170, r: 990, t: 440, b: 720, bx: 580, cx: 400, sx: 770 };
+const W = { a: `M${LP0.cx - 146},${LP0.b} H${LP0.l + 40} Q${LP0.l},${LP0.b} ${LP0.l},${LP0.b - 40} V${LP0.t + 28} Q${LP0.l},${LP0.t - 12} ${LP0.l + 40},${LP0.t - 12} H${LP0.bx - 104}`,
+  b: `M${LP0.bx + 104},${LP0.t - 12} H${LP0.r - 40} Q${LP0.r},${LP0.t - 12} ${LP0.r},${LP0.t + 28} V${LP0.b - 40} Q${LP0.r},${LP0.b} ${LP0.r - 40},${LP0.b} H${LP0.sx + 104}`,
+  b0: `M${LP0.bx + 104},${LP0.t - 12} H${LP0.r - 40} Q${LP0.r},${LP0.t - 12} ${LP0.r},${LP0.t + 28} V${LP0.b - 40} Q${LP0.r},${LP0.b} ${LP0.r - 40},${LP0.b} H${LP0.cx + 146}`,
+  m: `M${LP0.cx + 146},${LP0.b} H${LP0.sx - 104}` };
+const TY = LP0.t - 12;       // height of the top wire
+const real = (p, o = {}) => (o.sw === undefined ? wire(p + '-wb', W.b0) : wire(p + '-wb', W.b) + wire(p + '-wm', W.m)) + wire(p + '-wa', W.a) + (o.n ? `<g id="${p}-es">${walkers(p + '-e', o.n, o.er || 12)}</g>` : '') + bulbG(p + '-B', LP0.bx, LP0.t, o.on) + g(p + '-C', cellG(LP0.cx, LP0.b, o.flip), false) + (o.sw === undefined ? '' : g(p + '-S', swG(p + '-s', LP0.sx, LP0.b, o.sw), false));
+/* ----- symbols; every symbol hides the wire under it ----- */
+const COIL = 'M-26,8 C-26,-22 -2,-22 -2,4 C-2,22 -16,22 -14,4 C-12,-22 14,-22 14,4 C14,22 0,22 2,4 C4,-22 26,-22 26,8';
+const symBulb = (x, y, k = 1, on = false, id = '') => at(x, y, ci(0, 0, 44, C_FG, 6, BG) + (id ? `<g id="${id}" style="opacity:${on ? 1 : 0}">${ci(0, 0, 44, C_FG, 6, '#8A6A10')}</g>` : on ? ci(0, 0, 44, C_FG, 6, '#8A6A10') : '') + pa('M-44,8 H-26 M26,8 H44', C_FG, 5) + pa(COIL, C_FG, 5), k);
+const symCell = (x, y, k = 1, flip = false, marks = true) => at(x, y, `<rect x="-13" y="-20" width="26" height="40" fill="${BG}"/>` + (flip ? ln(13, -46, 13, 46, C_FG, 6) + ln(-13, -23, -13, 23, C_FG, 13) : ln(-13, -46, -13, 46, C_FG, 6) + ln(13, -23, 13, 23, C_FG, 13)) + (marks ? plusM(flip ? 48 : -48, 34, 14, 6) + ln(flip ? -62 : 34, 34, flip ? -34 : 62, 34, C_BLUE, 6) : ''), k);
+const symSw = (x, y, k = 1, open = false, id = '') => at(x, y, `<rect x="-46" y="-14" width="92" height="28" fill="${BG}"/>` + `<line${id ? ` id="${id}"` : ''} x1="46" y1="0" x2="${open ? -36 : -46}" y2="${open ? -40 : 0}" stroke="${C_FG}" stroke-width="6" stroke-linecap="round"/>` + ci(-46, 0, 8, C_FG, 4, C_FG) + ci(46, 0, 8, C_FG, 4, C_FG), k);
+const symA = (x, y, k = 1, s0 = 'A') => at(x, y, ci(0, 0, 44, C_FG, 6, BG) + stx(0, 19, s0, s0.length > 1 ? 42 : 54, C_FG, 'middle'), k);
+// circuit diagram on the same coordinates; o = {flip, sw:'open'|'shut'|none, on}
+const DG = { l: LP0.l, r: LP0.r, t: TY, b: LP0.b };
+const diag = (p, o = {}) => pa(`M${DG.l},${DG.t} H${DG.r} V${DG.b} H${DG.l} Z`, C_FG, 6) + symBulb(LP0.bx, DG.t, 1.25, o.on, p + '-lb') + symCell(LP0.cx, DG.b, 1.25, o.flip) + (o.sw ? symSw(LP0.sx, DG.b, 1.25, o.sw === 'open', p + '-ls') : '');
+/* ----- direction arrows beside the wires. cw = true: up the left side, right through the bulb, down the right side ----- */
+const SEG = { l: (o, s) => [LP0.l - o, 650, LP0.l - o, 510], tl: (o) => [270, TY - o, 420, TY - o], tr: (o) => [740, TY - o, 890, TY - o], r: (o) => [LP0.r + o, 510, LP0.r + o, 650] };
+const ORD = ['l', 'tl', 'tr', 'r'];
+const dirArrow = (id, seg, off, cw, col, hidden = true, w = 9) => { let [a, b, c0, d0] = SEG[seg](off); if (!cw) [a, b, c0, d0] = [c0, d0, a, b]; return g(id, pa(arrowPath(a, b, c0, d0, 26), col, w), hidden); };
+const ring = (id, off, cw, col, hidden = true, w = 9) => ORD.map(k => dirArrow(id + k, k, off, cw, col, hidden, w)).join('');
+const ringIds = (id, cw = true) => (cw ? ORD : [...ORD].reverse()).map(k => '#' + id + k);
+/* ----- electrons that walk along a polyline; x,y written frame by frame ----- */
+const polyLen = P => P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1]));
+function polyAt(P, s0){ const L = polyLen(P), S = L.reduce((a, b) => a + b, 0); let s1 = ((s0 % S) + S) % S; for (let i = 0; i < L.length; i++){ if (s1 <= L[i] || i === L.length - 1){ const u = L[i] ? s1/L[i] : 0; return [P[i][0] + (P[i+1][0] - P[i][0])*u, P[i][1] + (P[i+1][1] - P[i][1])*u]; } s1 -= L[i]; } }
+const walkers = (id, n, r = 13) => Array.from({ length: n }, (_, i) => `<g id="${id}${i}">${eDot('', 0, 0, r)}</g>`).join('');
+const walkSet = (id, n, P, s0) => { const S = polyLen(P).reduce((a, b) => a + b, 0), o = {}; for (let i = 0; i < n; i++){ const [x, y] = polyAt(P, s0 + i*S/n); o['#' + id + i] = { transform: `translate(${f1(x)},${f1(y)})` }; } return o; };
+/* ----- magnified piece of metal wire: ions fixed, electrons jitter, drift px/s to the left ----- */
+const ZW = { x: 100, y: 300, w: 940, h: 420 };
+const IONS = (z = ZW) => [0, 1, 2].flatMap(r => Array.from({ length: z.cols || 6 }, (_, k) => [z.x + z.w*(k + 0.5 + (r % 2 ? 0.25 : -0.12))/(z.cols || 6), z.y + z.h*(r + 0.5)/3]));
+const zoomBox = (id, z, n) => `<clipPath id="${id}-cp"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/></clipPath><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="#24221F"/>` + `<g id="${id}-io">` + IONS(z).map(([x, y]) => ci(x, y, f1(0.082*z.h), C_RED, 4, '#3A2226') + plusM(x, y, 0.04*z.h, 6)).join('') + `</g><g id="${id}-es" clip-path="url(#${id}-cp)">${walkers(id + '-e', n, f1(0.04*z.h))}</g>` + ln(z.x, z.y, z.x + z.w, z.y, C_FG, 6) + ln(z.x, z.y + z.h, z.x + z.w, z.y + z.h, C_FG, 6);
+const eHome = (i, n) => [(i*0.618034 + 0.07) % 1, 0.1 + 0.8*((i*0.381966*1.7 + 0.21) % 1)];
+const zoomSet = (id, z, n, tt, shift) => { const o = {}; for (let i = 0; i < n; i++){ const [u, v] = eHome(i, n), a = 0.055*z.h, p = i*2.4, M = z.w + 80;
+  let x = u*z.w + a*(Math.sin(2.1*tt + p) + 0.7*Math.sin(3.7*tt + 1.9*p)) - shift; x = z.shut ? Math.min(z.w - 0.05*z.h, Math.max(0.05*z.h, x)) : ((x + 40) % M + M) % M - 40; const y = v*z.h + a*(Math.cos(2.5*tt + 1.3*p) + 0.6*Math.sin(3.1*tt + p));
+  o[`#${id}-e${i}`] = { transform: `translate(${f1(z.x + x)},${f1(z.y + Math.min(z.h*0.95, Math.max(z.h*0.05, y)))})` }; } return o; };
+/* ----- water tap and measuring bucket ----- */
+const tapG = () => pa('M-150,-66 V34 h24 V-66 Z', C_FG, 5, C_PLATE) + rc(-126, -34, 96, 36, 4, C_FG, 5, '#6E6A60') + pa('M-34,-40 H22 Q58,-40 58,0 V34 H20 V10 Q20,-2 8,-2 H-34 Z', C_FG, 5, '#6E6A60') + rc(14, 32, 50, 14, 3, C_FG, 4, '#8A867B') + rc(-20, -72, 18, 34, 3, C_FG, 4, '#6E6A60') + rc(-62, -92, 102, 22, 11, C_FG, 5, '#8A867B');
+const BK = { w: 210, h: 250 };       // bucket: 10 L at 0.88 h
+const bucketG = (id, cx, base, v = 0) => { const Y = q => base - 0.088*BK.h*q; return `<rect id="${id}-w" x="${cx - BK.w/2}" y="${f1(Y(v))}" width="${BK.w}" height="${f1(base - Y(v))}" fill="${C_TEAL}" fill-opacity="0.45"/>` + pa(`M${cx - BK.w/2 - 8},${base - BK.h} h8 V${base} H${cx + BK.w/2} V${base - BK.h} h8`, C_FG, 6) + Array.from({ length: 10 }, (_, i) => ln(cx + BK.w/2 - ((i + 1) % 5 ? 22 : 38), f1(Y(i + 1)), cx + BK.w/2, f1(Y(i + 1)), C_FG, (i + 1) % 5 ? 3 : 5)).join('') + stx(cx + BK.w/2 + 16, Y(5) + 12, '5', 34) + stx(cx + BK.w/2 + 16, Y(10) + 12, '10', 34); };
+const bucketSet = (id, base, v) => ({ [`#${id}-w`]: { y: f1(base - 0.088*BK.h*v), height: f1(0.088*BK.h*v) } });
+/* ----- stop watch: hand angle by seconds or minutes ----- */
+const watchG = (id, cx, cy, R = 60) => rc(cx - 9, cy - R - 24, 18, 18, 3, C_FG, 4, BODY) + ci(cx, cy, R, C_FG, 5, BODY) + Array.from({ length: 12 }, (_, i) => { const a = i*30*RAD; return ln(f1(cx + 0.8*R*Math.sin(a)), f1(cy - 0.8*R*Math.cos(a)), f1(cx + 0.93*R*Math.sin(a)), f1(cy - 0.93*R*Math.cos(a)), C_FG, 3); }).join('') + `<line id="${id}-h" x1="${cx}" y1="${cy}" x2="${cx}" y2="${f1(cy - 0.7*R)}" stroke="${C_FG}" stroke-width="5" stroke-linecap="round" transform="rotate(0 ${cx} ${cy})"/>` + ci(cx, cy, 5, C_FG, 0, C_FG);
+/* ----- cells of equal time: n cells, each with text; one cell = 1 unit of time ----- */
+const cellsG = (id, x, y, n, w, h, s0, col, fs = 44, hidden = true) => Array.from({ length: n }, (_, i) => g(id + i, rc(x + i*w, y, w, h, 0, col, 4, col, 'fill-opacity="0.2"') + stx(x + i*w + w/2, y + h/2 + fs*0.36, s0, fs, C_FG, 'middle'), hidden)).join('');
+/* ----- cylinder wire seen from the side with a cross-section, and the end view ----- */
+const CY3 = { x0: 110, x1: 800, y: 480, R: 130, e: 42, xs: 470 };
+const cylG = (id, q = CY3) => pa(`M${q.x0},${q.y - q.R} H${q.x1} A${q.e},${q.R} 0 0 1 ${q.x1},${q.y + q.R} H${q.x0} A${q.e},${q.R} 0 0 1 ${q.x0},${q.y - q.R} Z`, C_FG, 5, '#24221F') + `<ellipse cx="${q.x1}" cy="${q.y}" rx="${q.e}" ry="${q.R}" fill="#33302B" stroke="${C_FG}" stroke-width="5"/>`;
+const secG = (id, q = CY3, hidden = true) => g(id, `<ellipse cx="${q.xs}" cy="${q.y}" rx="${q.e}" ry="${q.R}" fill="${C_FG}" fill-opacity="0.14" stroke="${C_FG}" stroke-width="5" stroke-dasharray="12 9"/>`, hidden);
+/* ----- milliammeter. One scale of 50 divisions, three rows of numbers. Local origin = centre of the dial; pivot at (0,150) ----- */
+const MT = { R: 268, py: 178, d0: -45, dd: 1.8 };
+const mPt = (r, div) => { const a = (MT.d0 + div*MT.dd)*RAD; return [r*Math.sin(a), MT.py - r*Math.cos(a)]; };
+const ROW = { 500: [MT.R + 34, 10], 50: [MT.R - 54, 1], 5: [MT.R - 98, 0.1] };       // radius of the row, value of one division
+const PX = { neg: -210, 50: -60, 500: 75, 5: 210 }, PY = 268;
+const meterG = (id, div = 0, o = {}) => pa('M-318,-196 Q-318,-222 -292,-222 H292 Q318,-222 318,-196 L344,322 Q346,344 322,344 H-322 Q-346,344 -344,322 Z', C_FG, 6, C_PLATE) + rc(-290, -196, 580, 340, 16, C_FG, 4, '#F4F1E8') +
+  Array.from({ length: 56 }, (_, i) => { const d = i - 5, big = d % 10 === 0, mid = d % 5 === 0, [x1, y1] = mPt(MT.R, d), [x2, y2] = mPt(MT.R - (big ? 28 : mid ? 21 : 14), d); return ln(f1(x1), f1(y1), f1(x2), f1(y2), C_INK, big ? 4 : 2.4); }).join('') + (() => { const [x1, y1] = mPt(MT.R, -5), [x2, y2] = mPt(MT.R, 50); return pa(`M${f1(x1)},${f1(y1)} A${MT.R},${MT.R} 0 0 1 ${f1(x2)},${f1(y2)}`, C_INK, 3); })() +
+  Object.keys(ROW).map(k => `<g id="${id}-r${k}">` + [0, 10, 20, 30, 40, 50].map(d => { const [x, y] = mPt(ROW[k][0], d); return stx(f1(x), f1(y + 10), +(d*ROW[k][1]).toFixed(1), 27, C_INK, 'middle'); }).join('') + `</g>`).join('') +
+  stx(0, 92, 'mA / A', 34, C_INK, 'middle') + `<g id="${id}-n" transform="rotate(${f1(MT.d0 + div*MT.dd)} 0 ${MT.py})">` + ln(0, MT.py - 30, 0, MT.py - MT.R + 4, '#C22F2F', 5) + `</g>` + pa('M-290,144 V136 Q0,112 290,136 V144 Z', 'none', 0, C_PLATE) + `<g id="${id}-k" transform="rotate(20 0 ${MT.py - 14})">` + ci(0, MT.py - 14, 22, C_FG, 4, BODY) + ln(-13, MT.py - 14, 13, MT.py - 14, C_FG, 5) + `</g>` +
+  [['neg', '−', '#3A3A3A'], ['50', '50 mA', '#C23B45'], ['500', '500 mA', '#C23B45'], ['5', '5 A', '#C23B45']].map(([k, s0, col]) => `<g id="${id}-p${k}">` + stx(PX[k], PY - 40, s0, k === 'neg' ? 48 : 34, C_FG, 'middle') + ci(PX[k], PY, 27, C_FG, 4, col) + ci(PX[k], PY, 12, C_FG, 3, C_BRASS) + `</g>`).join('');
+const needleSet = (id, div) => ({ [`#${id}-n`]: { transform: `rotate(${(MT.d0 + div*MT.dd).toFixed(2)} 0 ${MT.py})` } });
+const needleTo = (id, a, b, t, d = 0.9) => frames(t, d, u => needleSet(id, a + (b - a)*(1 - Math.exp(-5*u)*Math.cos(9*u)*(1 - u))));       // small overshoot like a real pointer
+const ptr = (cx, cy, k, key) => [cx + PX[key]*k, cy + PY*k];       // terminal position of a meter drawn with at(cx, cy, …, k)
+
+/* ----- films only: electrons on the wires of the circuit. EPATH runs from the right end of the cell, through switch and bulb, to its left end ----- */
+const EPATH = (L => [[L.cx + 150, L.b], [L.sx - 112, L.b], [L.sx + 112, L.b], [L.r - 14, L.b], [L.r, L.b - 14], [L.r, TY + 14], [L.r - 14, TY], [L.bx + 126, TY], [L.bx - 126, TY], [L.l + 14, TY], [L.l, TY + 14], [L.l, L.b - 14], [L.l + 14, L.b], [L.cx - 150, L.b]])(LP0);
+const loopE = (flip = false, sw = true) => flip ? { P: [...EPATH].reverse(), hid: sw ? [5, 11] : [5] } : { P: EPATH, hid: sw ? [1, 7] : [7] };
+const tfm = ([x, y]) => `translate(${f1(x)},${f1(y)})`;
+// steady walk at v px/s, one linear tween per straight piece; q = {P, hid}: hid = pieces inside a device (electron not drawn)
+function flow(id, n, q, t0, t1, v = 90, s0 = 0){ const L = polyLen(q.P), S = L.reduce((a, b) => a + b, 0), hid = q.hid || [];
+  for (let i = 0; i < n; i++){ let s1 = (s0 + i*S/n) % S, k = 0, t = t0; while (s1 > L[k]) s1 -= L[k++]; const e = '#' + id + i; tl.set(e, { attr: { opacity: hid.includes(k) ? 0 : 1 } }, t);
+    while (t < t1 - 1e-3){ const d = Math.min((L[k] - s1)/v, t1 - t), p = u => tfm([0, 1].map(m => q.P[k][m] + (q.P[k+1][m] - q.P[k][m])*u/L[k])); tl.fromTo(e, { attr: { transform: p(s1) } }, { attr: { transform: p(s1 + v*d) }, duration: Math.max(d, 1e-3), ease: 'none', immediateRender: false }, t); t += d; s1 += v*d; if (s1 >= L[k] - 1e-3){ k = (k + 1) % L.length; s1 = 0; tl.set(e, { attr: { opacity: hid.includes(k) ? 0 : 1 } }, t); } } } }
+// random jiggle on the spot, 6 targets a second
+function jiggle(id, n, q, t0, t1, amp = 8, s0 = 0){ const S = polyLen(q.P).reduce((a, b) => a + b, 0), m = Math.max(1, Math.round((t1 - t0)*6)); for (let i = 0; i < n; i++){ const [x, y] = polyAt(q.P, s0 + i*S/n), p = j => tfm(j === 0 || j === m ? [x, y] : [x + amp*Math.sin(j*2.4 + i*1.9), y + amp*Math.cos(j*3.1 + i*2.7)]), h = inHid(q, s0 + i*S/n); tl.set('#' + id + i, { attr: { opacity: h ? 0 : 1 } }, t0); for (let j = 0; j < m; j++) tl.fromTo('#' + id + i, { attr: { transform: p(j) } }, { attr: { transform: p(j + 1) }, duration: (t1 - t0)/m, ease: 'none', immediateRender: false }, t0 + j*(t1 - t0)/m); } }
+function inHid(q, s1){ const L = polyLen(q.P); let k = 0; s1 %= L.reduce((a, b) => a + b, 0); while (s1 > L[k]) s1 -= L[k++]; return (q.hid || []).includes(k); }
+// magnified wire: 8 samples a second with linear tweens; shift(t) in px, t counted from t0
+function zoomRun(id, z, n, t0, t1, shift = () => 0){ const m = Math.ceil((t1 - t0)*8), h = (t1 - t0)/m, X = a => +a.transform.slice(10).split(',')[0]; let A = zoomSet(id, z, n, 0, shift(0)); for (let j = 1; j <= m; j++){ const B = zoomSet(id, z, n, j*h*0.8, shift(j*h)); for (const q in B) if (Math.abs(X(B[q]) - X(A[q])) > z.w/2) tl.set(q, { attr: B[q] }, t0 + (j - 1)*h); else tl.fromTo(q, { attr: A[q] }, { attr: B[q], duration: h, ease: 'none', immediateRender: false }, t0 + (j - 1)*h); A = B; } }
+
+const RED = matchMedia('(prefers-reduced-motion:reduce)').matches, cl = (x, a, b) => Math.max(a, Math.min(b, x));
+const press = (ids0, on) => ids0.forEach(i => $(i).setAttribute('aria-pressed', i === on));
+const goals = (id, list, extra) => { $(id).innerHTML = list.map(([ok, s]) => `<div class="${ok ? 'win' : ''}">${ok ? '✓' : '○'} ${s}</div>`).join('') + (extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''); };
+const setA = (sv, o) => { for (const q in o) for (const k in o[q]) { const e = sv.querySelector(q); if (e) e.setAttribute(k, o[q][k]); } };
+const sign = (x, y) => stx(x, y, 'Walsh 老師 製作', 24, C_DIM, 'end');
+const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', label); el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } }; };
+
+/* ===== 電路與電流方向 ===== */
+(function(){
+  const N = 26, L = LP0, won = {}; let wireB = false, shut = false, flip = false, show = 'b', guess = null, tried = false, ang = 38, s0 = 0, raf = 0, last = 0;
+  // electrons live on the wires only: from the right end of the cell, through the switch, up, bulb, down to the left end of the cell
+  const P = [[L.cx + 150, L.b], [L.sx - 66, L.b - 4], [L.sx + 60, L.b - 14], [L.r, L.b], [L.r, TY], [L.bx + 100, TY], [L.bx, TY - 4], [L.bx - 100, TY], [L.l, TY], [L.l, L.b], [L.cx - 150, L.b]], LEN = polyLen(P).reduce((a, b) => a + b, 0);
+  $('astage').innerHTML = `<svg viewBox="70 200 1020 640" role="img" aria-label="電池、燈泡和開關組成的電路">` + g('aWb', pa(W.b, C_WIRE, 9) + pa(W.m, C_WIRE, 9), false) + wire('aWa', W.a) + `<g id="acell"></g>` + bulbG('aB', L.bx, L.t) + g('aS', swG('as0', L.sx, L.b, 38) + `<rect x="${L.sx - 130}" y="${L.b - 130}" width="260" height="170" fill="transparent"/>`, false) + `<g id="aE">${walkers('ae', N, 11)}</g>` +
+    `<g id="aI">${ring('ai', 44, true, C_RED, false)}</g><g id="aI2">${ring('aj', 44, false, C_RED, false)}</g><g id="aD">${ring('ad', -44, false, C_BLUE, false)}</g><g id="aD2">${ring('ak', -44, true, C_BLUE, false)}</g>` +
+    g('aGap', ci(L.r, TY + 150, 0, C_FG, 0) + stx(L.bx + 130, TY + 8, '← 這一端空著', 38, C_NOTE), false) + `<text id="asn" x="${L.sx}" y="${L.b + 80}" font-size="38" text-anchor="middle" fill="${C_NOTE}">開關</text>` + stx(L.cx, L.b + 88, '電池', 38, C_NOTE, 'middle') + sign(1076, 826) + '</svg>';
+  const sv = $('astage').firstChild, V = (id, on) => $(id).style.opacity = on ? 1 : 0, on = () => wireB && shut;
+  function draw(now){ for (let i = 0; i < N; i++){ let s1 = (s0 + i*LEN/N) % LEN; if (flip) s1 = LEN - s1; let [x, y] = polyAt(P, s1); if (!on()){ x += 7*Math.sin(now/260 + i*2.4); y += 7*Math.cos(now/310 + i*1.7); }
+      const inB = !(x < L.bx - 60 || (x < L.cx - 140 && y > L.t)), dev = (Math.abs(x - L.sx) < 112 && y > L.b - 60) || (Math.abs(x - L.bx) < 126 && y < L.t + 20);
+      const e = $('ae' + i); e.setAttribute('transform', `translate(${f1(x)},${f1(y)})`); e.style.opacity = (inB && !wireB) || dev ? 0 : 1; } }
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; const aT = shut ? 0 : 38; ang += (aT - ang)*(RED ? 1 : 1 - Math.exp(-14*dt)); if (Math.abs(aT - ang) < 0.3) ang = aT; setA(sv, swSet('as0', ang)); if (on()) s0 = (s0 + 90*dt) % LEN; draw(now); raf = !$('lab-circuit').hidden && !(RED && ang === aT) ? requestAnimationFrame(frame) : 0; }
+  const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function upd(){ const o = on(), I = show !== 'e', El = show !== 'i'; $('acell').innerHTML = cellG(L.cx, L.b, flip); $('aB-on').style.opacity = o ? 1 : 0; V('aWb', wireB); V('aS', wireB); V('asn', wireB); V('aGap', !wireB); $('aS').style.pointerEvents = wireB ? '' : 'none';
+    V('aI', o && I && !flip); V('aI2', o && I && flip); V('aD', o && El && !flip); V('aD2', o && El && flip); V('aE', El);
+    $('aw').textContent = wireB ? '拆掉第二條導線' : '接上第二條導線和開關'; $('as').textContent = shut ? '拉起開關' : '按下開關'; $('as').disabled = !wireB; press(['a-i', 'a-e', 'a-b'], { i: 'a-i', e: 'a-e', b: 'a-b' }[show]); press(['ag1', 'ag0'], guess === null ? '' : guess ? 'ag1' : 'ag0');
+    if (o){ won.on = true; if (flip) won.flip = true; } if (wireB && !shut && won.on) won.off = true;
+    $('aans').innerHTML = guess === null ? '' : !guess ? '猜對了：另一端空著，沒有接成一圈，燈泡不亮。接上第二條導線試試看。' : '看看圖上的燈泡，沒有亮。另一端空著，沒有接成一圈。接上第二條導線試試看。';
+    $('astate').innerHTML = !wireB ? '只接了一條導線，沒有接成一圈。<br>燈泡不亮。' : !shut ? '斷路：電路有缺口，自由電子過不去。<br>燈泡不亮。' : `通路：接成沒有缺口的一圈，燈泡亮了。<br>電流經過燈泡往${flip ? '左' : '右'}，電子往${flip ? '右' : '左'}。`;
+    goals('agoal', [[won.on, '讓燈泡亮起來'], [won.off, '用開關讓燈泡熄滅'], [won.flip, '讓經過燈泡的電流往左']], won.on && won.off && won.flip ? '電流從正極經過燈泡流向負極，電子的方向剛好相反。' : ''); wake(); }
+  const sw = () => { if (wireB){ shut = !shut; upd(); } };
+  $('aw').onclick = () => { wireB = !wireB; if (!wireB) shut = false; upd(); }; $('as').onclick = sw; tapable($('aS'), '開關', sw); $('af').onclick = () => { flip = !flip; upd(); };
+  $('a-i').onclick = () => { show = 'i'; upd(); }; $('a-e').onclick = () => { show = 'e'; upd(); }; $('a-b').onclick = () => { show = 'b'; upd(); }; $('ag1').onclick = () => { guess = 1; upd(); }; $('ag0').onclick = () => { guess = 0; upd(); };
+  $('areset').onclick = () => { wireB = shut = flip = false; guess = null; show = 'b'; upd(); }; $('t-cir').addEventListener('click', wake); upd();
+})();
+
+/* ===== 電流的大小 ===== */
+(function(){
+  const q = { x0: 60, x1: 1010, y: 330, R: 130, e: 42, xs: 520 }, V0 = 190, won = {}; let Q = 6, t = 2, guess = 0, run = 0, el = 0, raf = 0, last = 0, seen = {};
+  const row = i => q.y + q.R*[-0.55, 0.3, -0.12, 0.62, -0.34, 0.08][i % 6], MAXN = 12;
+  $('bstage').innerHTML = `<svg viewBox="20 40 1080 520" role="img" aria-label="導線的截面，藍點代表通過的電子">` + cylG('b', q) + secG('bs', q, false) + `<clipPath id="bcp"><path d="M${q.x0},${q.y - q.R} H${q.x1} V${q.y + q.R} H${q.x0} Z"/></clipPath><g clip-path="url(#bcp)">${walkers('be', MAXN, 17)}</g>` + stx(q.xs, q.y - q.R - 22, '截面', 40, C_FG, 'middle') +
+    pa(arrowPath(330, 518, 190, 518, 20), C_BLUE, 8) + stx(350, 532, '電子', 40, C_FG) + pa(arrowPath(720, 518, 860, 518, 20), C_RED, 8) + stx(700, 532, '電流', 40, C_FG, 'end') + `<text id="bn" x="60" y="112" font-size="46" fill="${C_FG}"></text>` + watchG('bw', 990, 120, 56) + `<text id="bs1" x="910" y="136" font-size="46" text-anchor="end" fill="${C_FG}"></text>` + sign(1084, 548) + '</svg>';
+  const sv = $('bstage').firstChild;
+  // dot i crosses the section at time (i+1)*t/Q, all dots move at the same speed
+  function draw(){ let n = 0; for (let i = 0; i < MAXN; i++){ const e = $('be' + i), x = q.xs + V0*((i + 1)*t/Q - el); if (i < Q && x <= q.xs + 0.5) n++; e.style.opacity = i < Q ? 1 : 0; e.setAttribute('transform', `translate(${f1(x)},${f1(row(i))})`); } $('bn').textContent = `通過 ${n} 庫侖`; $('bs1').textContent = `${el.toFixed(1)} 秒`; setA(sv, { '#bw-h': { transform: `rotate(${f1(36*el)} 990 120)` } }); }
+  const fmtI = (a, b) => { const v = a/b; return Number.isInteger(v*100) ? `${v}` : '約 ' + v.toFixed(2); };
+  const sp = q => q.startsWith('約') ? q.replace('約', '大約') : ' ' + q;
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; el = Math.min(t, el + dt); if (el >= t){ el = t; run = 0; seen[Q + '/' + t] = 1; if (Q/t === 3) won.a = true; if (Q === 10 && t > 3) won.b = true; if (Q/t < 1) won.c = true; } draw(); if (run) raf = requestAnimationFrame(frame); else { raf = 0; upd(); } }
+  function upd(){ $('bq').value = Q; $('bt').value = t; $('bqV').textContent = `${Q} 庫侖`; $('btV').textContent = `${t} 秒`; $('bgo').textContent = run ? '進行中' : '開始'; $('bgo').disabled = !!run; press(['bg1', 'bg2', 'bg3'], guess ? 'bg' + guess : '');
+    $('bans').textContent = !guess ? '' : (guess === 3 ? '猜對了：' : '再想想：') + '還要知道時間。試試甲用 2 秒，乙用 5 秒，各是幾安培？';
+    const i0 = Q/t; $('bstate').innerHTML = el >= t && !run ? `${Q} 庫侖 ÷ ${t} 秒<br>每一秒通過${sp(fmtI(Q, t))} 庫侖<br>電流${sp('是 ' + fmtI(Q, t)).trim().replace('是 約', '大約是')} 安培${i0 < 1 ? `（${Number.isInteger(i0*1000) ? i0*1000 : '約 ' + Math.round(i0*1000)} 毫安培）` : ''}` : `${t} 秒內通過 ${Q} 庫侖，<br>每一秒通過幾庫侖？`;
+    goals('bgoal', [[won.a, '做出 3 安培的電流'], [won.b, '通過 10 庫侖，電流卻比 3 安培小'], [won.c, '做出比 1 安培小的電流']], won.a && won.b && won.c ? '電量和時間要一起看，算出每一秒通過多少電量。' : ''); draw(); }
+  const chg = () => { run = 0; el = 0; upd(); };
+  $('bq').oninput = e => { Q = +e.target.value; chg(); }; $('bt').oninput = e => { t = +e.target.value; chg(); };
+  $('bgo').onclick = () => { el = 0; run = 1; upd(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }; [1, 2, 3].forEach(k => $('bg' + k).onclick = () => { guess = k; upd(); });
+  $('breset').onclick = () => { Q = 6; t = 2; guess = 0; chg(); }; upd();
+})();
+
+/* ===== 安培計 ===== */
+(function(){
+  const CIR = [320, 34, 180, 1400], MAXI = { 50: 50, 500: 500, 5: 5000 }, NAME = { 50: '50 mA', 500: '500 mA', 5: '5 A' }, won = {}; let k = 0, way = 0, p = '5', shut = false, div = 0, v = 0, msg = '', pick0 = null, raf = 0, last = 0;
+  const K = 0.98, MX = 350, MY = 270, best = () => CIR[k] <= 50 ? '50' : CIR[k] <= 500 ? '500' : '5', target = () => !shut || !way ? 0 : way === 2 ? 53 : Math.min(53, CIR[k]/MAXI[p]*50), over = () => shut && CIR[k] > MAXI[p];
+  const X = { l: 780, r: 1130, t: 210, b: 480 };
+  $('cstage').innerHTML = `<svg viewBox="0 0 1200 780" role="img" aria-label="安培計和電路圖"><g id="clead"></g>` + at(MX, MY + 10, meterG('c', 0), K) + pa(`M${X.l},${X.t} H${X.r} V${X.b} H${X.l} Z`, C_FG, 6) + g('cA1', symA(X.l, (X.t + X.b)/2, 1.1)) + g('cA2', pa(`M862,${X.t} V112 H1048 V${X.t}`, C_FG, 6) + ci(862, X.t, 8, C_FG, 0, C_FG) + ci(1048, X.t, 8, C_FG, 0, C_FG) + symA((X.l + X.r)/2, 112, 1.1)) + symBulb((X.l + X.r)/2, X.t, 1.1, false, 'clit') + symCell(X.l + 95, X.b, 1.05) + g('cS', symSw(X.r - 95, X.b, 1.05, true, 'cbl') + `<rect x="${X.r - 170}" y="${X.b - 80}" width="150" height="120" fill="transparent"/>`, false) + stx(X.l - 20, 48, '電路圖', 40, C_NOTE) + `<text id="ccn" x="${(X.l + X.r)/2}" y="${(X.t + X.b)/2 + 14}" font-size="44" text-anchor="middle" fill="${C_FG}"></text>` + stx(X.l + 10, 590, 'Ⓐ 就是安培計', 40, C_NOTE) + sign(1184, 764) + '</svg>';
+  const sv = $('cstage').firstChild, ports = ['50', '500', '5'];
+  function draw(){ setA(sv, needleSet('c', div)); }
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.03); last = now; const T0 = target(); v += (90*(T0 - div) - 13*v)*dt; div += v*dt; if (div > 53){ div = 53; v = 0; } const more = Math.abs(T0 - div) > 0.02 || Math.abs(v) > 0.05; if (!more || RED){ div = T0; v = 0; } draw(); raf = more && !RED ? requestAnimationFrame(frame) : 0; }
+  const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const fmt = (key, d) => key === '5' ? `${+(d*0.1).toFixed(2)} 安培` : `${+(key === '500' ? d*10 : d).toFixed(1)} 毫安培`;
+  function upd(){ const d = CIR[k]/MAXI[best()]*50, ready = way === 1 && shut && p === best();
+    $('clead').innerHTML = [['neg', C_FG], [p, C_RED]].map(([q, col]) => { const [x, y] = [MX + PX[q]*K, MY + 10 + PY*K]; return pa(`M${f1(x)},${f1(y)} C${f1(x)},${f1(y + 110)} ${f1(x + (q === 'neg' ? -30 : 30))},${f1(y + 130)} ${f1(x + (q === 'neg' ? -60 : 60))},${f1(y + 190)}`, col, 10); }).join('');
+    ports.forEach(q => { $('c-r' + q).style.opacity = q === p ? 1 : 0.28; $('c-p' + q).style.opacity = q === p ? 1 : 0.5; }); press(['p50', 'p500', 'p5'], 'p' + p); press(['k0', 'k1', 'k2', 'k3'], 'k' + k); $('csw').textContent = shut ? '拉起開關（斷路）' : '按下開關（通路）'; $('ccn').textContent = `電路 ${k + 1}`;
+    setA(sv, { '#cbl': shut ? { x2: -46, y2: 0 } : { x2: -36, y2: -40 } }); $('clit').style.opacity = shut ? (way === 2 ? 0.15 : 1) : 0; $('cA1').style.opacity = way === 1 ? 1 : 0; $('cA2').style.opacity = way === 2 ? 1 : 0; $('clead').style.opacity = way ? 1 : 0; press(['w1', 'w2'], way ? 'w' + way : ''); if (way === 2 && shut) won.par = true;
+    $('cstate').innerHTML = msg || (!way ? '安培計還沒有接上。<br>先選一種接法。' : way === 2 ? (shut ? '電流多了一條路，走安培計的電流很大，指針打到底，可能燒壞。<br>量到的也不是流過燈泡的電流。' : '安培計跨接在燈泡兩端（並聯）。<br>按下開關看看會怎樣。') : !shut ? `導線接在 ${NAME[p]}。<br>開關拉起，指針指在 0。` : over() ? '電流超過這個檔位，指針打到底，可能會損壞安培計。<br>快拉起開關，換大的檔位。' : p !== best() ? `指針只偏了${CIR[k]/MAXI[p]*50 < 1.5 ? '一點點，幾乎看不出來' : '一點點'}。<br>拉起開關，換小一點的檔位會讀得更準。` : `檔位合適。看最大是 ${p} 的那一排，每一小格是 ${{ 50: '1 毫安培', 500: '10 毫安培', 5: '0.1 安培' }[p]}。`);
+    $('cquiz').hidden = !ready; if (ready){ $('copt').innerHTML = ports.map(q => `<button id="o${q}" aria-pressed="${pick0 === q}">${fmt(q, d)}</button>`).join(''); ports.forEach(q => $('o' + q).onclick = () => { pick0 = q; if (q === p) won[k] = true; upd(); }); $('cans').textContent = pick0 === null ? '' : pick0 === p ? '答對了。' : `再看一次：這是最大是 ${pick0} 的那一排。導線接在 ${NAME[p]}。`; }
+    goals('cgoal', [0, 1, 2, 3].map(i => [won[i], `量出電路 ${i + 1} 的電流`]), [0, 1, 2, 3].every(i => won[i]) ? '先接大檔位，再換合適的檔位，最後看對應的那一排。' : ''); msg = ''; wake(); }
+  const port = q => { if (q === p) return; if (shut) msg = '開關還按著。先拉起開關，再換端子。'; else { p = q; pick0 = null; } upd(); }, sw = () => { shut = !shut; pick0 = null; upd(); };
+  ports.forEach(q => { $('p' + q).onclick = () => port(q); tapable($('c-p' + q), '接到 ' + NAME[q], () => port(q)); }); const wire2 = q => { if (shut && way !== q) shut = false; way = q; pick0 = null; upd(); }; $('w1').onclick = () => wire2(1); $('w2').onclick = () => wire2(2); $('csw').onclick = sw; tapable($('cS'), '開關', sw);
+  CIR.forEach((_, i) => $('k' + i).onclick = () => { k = i; p = '5'; shut = false; pick0 = null; upd(); }); upd(); draw();
+})();
+
+/* ===== tabs ===== */
+(function(){ const T = { circuit: 't-cir', size: 't-siz', ammeter: 't-amp' };
+  const go = (k, push) => { if (!T[k]) k = 'circuit'; for (const q in T){ $('lab-' + q).hidden = q !== k; $(T[q]).setAttribute('aria-pressed', q === k); } if (push) history.replaceState(null, '', '#' + k); };
+  for (const q in T) $(T[q]).onclick = () => go(q, true);
+  addEventListener('hashchange', () => go(location.hash.slice(1))); go(location.hash.slice(1)); })();
+
+})();
+</script>
+</body>
+</html>
