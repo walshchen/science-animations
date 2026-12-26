@@ -42,7 +42,7 @@ label{display:block;font-weight:700}
 input[type=range]{width:100%;height:32px;accent-color:var(--fg)}
 footer{margin-top:24px;font-size:15px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.tap{cursor:pointer}
+.tap{cursor:pointer}
 .tap:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
 </style>
 </head>
@@ -74,27 +74,28 @@ footer{margin-top:24px;font-size:15px}
 <div class="grid">
   <div>
     <div class="stage" id="bstage"></div>
+    <p class="lead">亮藍點：這段時間通過截面的電子。淡色的點：導線裡的其他自由電子。</p>
     <div class="pair"><div class="box"><label for="bq">通過的電量：<span id="bqV"></span></label><input id="bq" type="range" min="1" max="12" step="1" value="6"></div><div class="box"><label for="bt">經過的時間：<span id="btV"></span></label><input id="bt" type="range" min="1" max="10" step="1" value="2"></div></div>
     <div class="row"><button id="bgo">開始</button><button id="breset">重新開始</button></div>
   </div>
   <div>
     <section class="box"><h2>先猜再做</h2><p>甲導線通過 6 庫侖，乙導線通過 10 庫侖。哪一條的電流比較大？</p><div class="row"><button id="bg1">甲</button><button id="bg2">乙</button><button id="bg3">還不能判斷</button></div><p id="bans" class="gl" aria-live="polite"></p></section>
-    <section class="box"><h2>電流的大小</h2><div id="bstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>電流的大小</h2><div id="bstate" class="st" aria-live="polite"></div><p id="bprev" class="lead"></p></section>
     <section class="box"><h2>挑戰</h2><div id="bgoal" class="gl"></div></section>
-    <section class="box"><h2>說明</h2><p>圖上 1 個藍點代表 1 庫侖的電子，實際上大約是 600 萬兆個。</p><p>電流是每一秒通過截面的電量。圖上每個點移動得一樣快，電流大的時候，同樣的時間通過比較多點。</p></section>
+    <section class="box"><h2>說明</h2><p>導線裡本來就到處都有自由電子。亮藍點是這段時間通過截面的電子；淡色的點在計時前已經通過，或計時後才會通過，所以不數。1 個點代表 1 庫侖的電子，實際上大約是 600 萬兆個。</p><p>電流是每一秒通過截面的電量。同一條導線裡，自由電子一樣密。電流比較大的時候，電子移動得比較快，同樣的時間就有比較多電子通過截面。</p></section>
   </div>
 </div>
 </section>
 
 <section id="lab-ammeter" hidden>
 <p class="lead">要量流過燈泡的電流，安培計要接在哪裡？選一種接法，按下開關看指針。</p>
-<div class="row"><span>安培計的接法</span><button id="w1">接在同一圈裡（串聯）</button><button id="w2">跨接在燈泡兩端（並聯）</button></div>
-<div class="row"><span>要測量的電路</span><button id="k0">電路 1</button><button id="k1">電路 2</button><button id="k2">電路 3</button><button id="k3">電路 4</button></div>
+<div class="row"><span>① 選電路</span><button id="k0">電路 1</button><button id="k1">電路 2</button><button id="k2">電路 3</button><button id="k3">電路 4</button></div>
+<div class="row"><span>② 選接法</span><button id="w1">接在同一圈裡（串聯）</button><button id="w2">跨接在燈泡兩端（並聯）</button></div>
 <div class="grid">
   <div>
     <div class="stage" id="cstage"></div>
-    <div class="row"><span>導線接在</span><button id="p50">50 mA</button><button id="p500">500 mA</button><button id="p5">5 A</button></div>
-    <div class="row"><button id="csw"></button></div>
+    <div class="row"><span>③ 選檔位</span><button id="p50">50 mA</button><button id="p500">500 mA</button><button id="p5">5 A</button></div>
+    <div class="row"><span>④ 開關</span><button id="csw"></button></div>
   </div>
   <div>
     <section class="box"><h2>現在的安培計</h2><div id="cstate" class="st" aria-live="polite"></div></section>
@@ -436,7 +437,7 @@ const PX = { neg: -210, 50: -60, 500: 75, 5: 210 }, PY = 268;
 const meterG = (id, div = 0, o = {}) => pa('M-318,-196 Q-318,-222 -292,-222 H292 Q318,-222 318,-196 L344,322 Q346,344 322,344 H-322 Q-346,344 -344,322 Z', C_FG, 6, C_PLATE) + rc(-290, -196, 580, 340, 16, C_FG, 4, '#F4F1E8') +
   Array.from({ length: 56 }, (_, i) => { const d = i - 5, big = d % 10 === 0, mid = d % 5 === 0, [x1, y1] = mPt(MT.R, d), [x2, y2] = mPt(MT.R - (big ? 28 : mid ? 21 : 14), d); return ln(f1(x1), f1(y1), f1(x2), f1(y2), C_INK, big ? 4 : 2.4); }).join('') + (() => { const [x1, y1] = mPt(MT.R, -5), [x2, y2] = mPt(MT.R, 50); return pa(`M${f1(x1)},${f1(y1)} A${MT.R},${MT.R} 0 0 1 ${f1(x2)},${f1(y2)}`, C_INK, 3); })() +
   Object.keys(ROW).map(k => `<g id="${id}-r${k}">` + [0, 10, 20, 30, 40, 50].map(d => { const [x, y] = mPt(ROW[k][0], d); return stx(f1(x), f1(y + 10), +(d*ROW[k][1]).toFixed(1), 27, C_INK, 'middle'); }).join('') + `</g>`).join('') +
-  stx(0, 92, 'mA / A', 34, C_INK, 'middle') + `<g id="${id}-n" transform="rotate(${f1(MT.d0 + div*MT.dd)} 0 ${MT.py})">` + ln(0, MT.py - 30, 0, MT.py - MT.R + 4, '#C22F2F', 5) + `</g>` + pa('M-290,144 V136 Q0,112 290,136 V144 Z', 'none', 0, C_PLATE) + `<g id="${id}-k" transform="rotate(20 0 ${MT.py - 14})">` + ci(0, MT.py - 14, 22, C_FG, 4, BODY) + ln(-13, MT.py - 14, 13, MT.py - 14, C_FG, 5) + `</g>` +
+  `<g id="${id}-u">` + stx(0, 92, 'mA / A', 34, C_INK, 'middle') + '</g>' + `<g id="${id}-n" transform="rotate(${f1(MT.d0 + div*MT.dd)} 0 ${MT.py})">` + ln(0, MT.py - 30, 0, MT.py - MT.R + 4, '#C22F2F', 5) + `</g>` + pa('M-290,144 V136 Q0,112 290,136 V144 Z', 'none', 0, C_PLATE) + `<g id="${id}-k" transform="rotate(20 0 ${MT.py - 14})">` + ci(0, MT.py - 14, 22, C_FG, 4, BODY) + ln(-13, MT.py - 14, 13, MT.py - 14, C_FG, 5) + `</g>` +
   [['neg', '−', '#3A3A3A'], ['50', '50 mA', '#C23B45'], ['500', '500 mA', '#C23B45'], ['5', '5 A', '#C23B45']].map(([k, s0, col]) => `<g id="${id}-p${k}">` + stx(PX[k], PY - 40, s0, k === 'neg' ? 48 : 34, C_FG, 'middle') + ci(PX[k], PY, 27, C_FG, 4, col) + ci(PX[k], PY, 12, C_FG, 3, C_BRASS) + `</g>`).join('');
 const needleSet = (id, div) => ({ [`#${id}-n`]: { transform: `rotate(${(MT.d0 + div*MT.dd).toFixed(2)} 0 ${MT.py})` } });
 const needleTo = (id, a, b, t, d = 0.9) => frames(t, d, u => needleSet(id, a + (b - a)*(1 - Math.exp(-5*u)*Math.cos(9*u)*(1 - u))));       // small overshoot like a real pointer
@@ -469,7 +470,7 @@ const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttr
   // electrons live on the wires only: from the right end of the cell, through the switch, up, bulb, down to the left end of the cell
   const P = [[L.cx + 150, L.b], [L.sx - 66, L.b - 4], [L.sx + 60, L.b - 14], [L.r, L.b], [L.r, TY], [L.bx + 100, TY], [L.bx, TY - 4], [L.bx - 100, TY], [L.l, TY], [L.l, L.b], [L.cx - 150, L.b]], LEN = polyLen(P).reduce((a, b) => a + b, 0);
   $('astage').innerHTML = `<svg viewBox="70 200 1020 640" role="img" aria-label="電池、燈泡和開關組成的電路">` + g('aWb', pa(W.b, C_WIRE, 9) + pa(W.m, C_WIRE, 9), false) + wire('aWa', W.a) + `<g id="acell"></g>` + bulbG('aB', L.bx, L.t) + g('aS', swG('as0', L.sx, L.b, 38) + `<rect x="${L.sx - 130}" y="${L.b - 130}" width="260" height="170" fill="transparent"/>`, false) + `<g id="aE">${walkers('ae', N, 11)}</g>` +
-    `<g id="aI">${ring('ai', 44, true, C_RED, false)}</g><g id="aI2">${ring('aj', 44, false, C_RED, false)}</g><g id="aD">${ring('ad', -44, false, C_BLUE, false)}</g><g id="aD2">${ring('ak', -44, true, C_BLUE, false)}</g>` +
+    `<g id="aI">${ring('ai', 44, true, C_RED, false)}</g><text id="aLi" x="${L.bx + 150}" y="${TY - 74}" font-size="40" fill="${C_RED}">電流</text><text id="aLe" x="${L.bx + 150}" y="${TY + 102}" font-size="40" fill="${C_BLUE}">電子</text><g id="aI2">${ring('aj', 44, false, C_RED, false)}</g><g id="aD">${ring('ad', -44, false, C_BLUE, false)}</g><g id="aD2">${ring('ak', -44, true, C_BLUE, false)}</g>` +
     g('aGap', ci(L.r, TY + 150, 0, C_FG, 0) + stx(L.bx + 130, TY + 8, '← 這一端空著', 38, C_NOTE), false) + `<text id="asn" x="${L.sx}" y="${L.b + 80}" font-size="38" text-anchor="middle" fill="${C_NOTE}">開關</text>` + stx(L.cx, L.b + 88, '電池', 38, C_NOTE, 'middle') + sign(1076, 826) + '</svg>';
   const sv = $('astage').firstChild, V = (id, on) => $(id).style.opacity = on ? 1 : 0, on = () => wireB && shut;
   function draw(now){ for (let i = 0; i < N; i++){ let s1 = (s0 + i*LEN/N) % LEN; if (flip) s1 = LEN - s1; let [x, y] = polyAt(P, s1); if (!on()){ x += 7*Math.sin(now/260 + i*2.4); y += 7*Math.cos(now/310 + i*1.7); }
@@ -478,38 +479,38 @@ const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttr
   function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; const aT = shut ? 0 : 38; ang += (aT - ang)*(RED ? 1 : 1 - Math.exp(-14*dt)); if (Math.abs(aT - ang) < 0.3) ang = aT; setA(sv, swSet('as0', ang)); if (on()) s0 = (s0 + 90*dt) % LEN; draw(now); raf = !$('lab-circuit').hidden && !(RED && ang === aT) ? requestAnimationFrame(frame) : 0; }
   const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
   function upd(){ const o = on(), I = show !== 'e', El = show !== 'i'; $('acell').innerHTML = cellG(L.cx, L.b, flip); $('aB-on').style.opacity = o ? 1 : 0; V('aWb', wireB); V('aS', wireB); V('asn', wireB); V('aGap', !wireB); $('aS').style.pointerEvents = wireB ? '' : 'none';
-    V('aI', o && I && !flip); V('aI2', o && I && flip); V('aD', o && El && !flip); V('aD2', o && El && flip); V('aE', El);
+    V('aI', o && I && !flip); V('aI2', o && I && flip); V('aD', o && El && !flip); V('aD2', o && El && flip); V('aE', El); V('aLi', o && I); V('aLe', o && El);
     $('aw').textContent = wireB ? '拆掉第二條導線' : '接上第二條導線和開關'; $('as').textContent = shut ? '拉起開關' : '按下開關'; $('as').disabled = !wireB; press(['a-i', 'a-e', 'a-b'], { i: 'a-i', e: 'a-e', b: 'a-b' }[show]); press(['ag1', 'ag0'], guess === null ? '' : guess ? 'ag1' : 'ag0');
-    if (o){ won.on = true; if (flip) won.flip = true; } if (wireB && !shut && won.on) won.off = true;
-    $('aans').innerHTML = guess === null ? '' : !guess ? '猜對了：另一端空著，沒有接成一圈，燈泡不亮。接上第二條導線試試看。' : '看看圖上的燈泡，沒有亮。另一端空著，沒有接成一圈。接上第二條導線試試看。';
-    $('astate').innerHTML = !wireB ? '只接了一條導線，沒有接成一圈。<br>燈泡不亮。' : !shut ? '斷路：電路有缺口，自由電子過不去。<br>燈泡不亮。' : `通路：接成沒有缺口的一圈，燈泡亮了。<br>電流經過燈泡往${flip ? '左' : '右'}，電子往${flip ? '右' : '左'}。`;
+    if (o){ won.on = true; if (flip) won.flip = true; }
+    $('aans').innerHTML = guess === null ? '' : (guess ? '再想想：' : '猜對了：') + '只接一條導線時，另一端空著，沒有接成一圈，燈泡不亮。' + (wireB ? '' : '接上第二條導線試試看。');
+    $('astate').innerHTML = !wireB ? (guess === null && !tried ? '只接了一條導線。<br>先猜猜看，燈泡會亮嗎？' : '只接了一條導線，沒有接成一圈。<br>燈泡不亮。') : !shut ? '斷路：電路有缺口，自由電子過不去。<br>燈泡不亮。' : `通路：接成沒有缺口的一圈，燈泡亮了。<br>電流經過燈泡往${flip ? '左' : '右'}，電子往${flip ? '右' : '左'}。`;
     goals('agoal', [[won.on, '讓燈泡亮起來'], [won.off, '用開關讓燈泡熄滅'], [won.flip, '讓經過燈泡的電流往左']], won.on && won.off && won.flip ? '電流從正極經過燈泡流向負極，電子的方向剛好相反。' : ''); wake(); }
-  const sw = () => { if (wireB){ shut = !shut; upd(); } };
-  $('aw').onclick = () => { wireB = !wireB; if (!wireB) shut = false; upd(); }; $('as').onclick = sw; tapable($('aS'), '開關', sw); $('af').onclick = () => { flip = !flip; upd(); };
+  const sw = () => { if (wireB){ if (shut) won.off = true; shut = !shut; upd(); } };
+  $('aw').onclick = () => { tried = true; wireB = !wireB; if (!wireB) shut = false; upd(); }; $('as').onclick = sw; tapable($('aS'), '開關', sw); $('af').onclick = () => { flip = !flip; upd(); };
   $('a-i').onclick = () => { show = 'i'; upd(); }; $('a-e').onclick = () => { show = 'e'; upd(); }; $('a-b').onclick = () => { show = 'b'; upd(); }; $('ag1').onclick = () => { guess = 1; upd(); }; $('ag0').onclick = () => { guess = 0; upd(); };
-  $('areset').onclick = () => { wireB = shut = flip = false; guess = null; show = 'b'; upd(); }; $('t-cir').addEventListener('click', wake); upd();
+  $('areset').onclick = () => { wireB = shut = flip = tried = false; guess = null; show = 'b'; upd(); }; $('t-cir').addEventListener('click', wake); upd();
 })();
 
 /* ===== 電流的大小 ===== */
 (function(){
-  const q = { x0: 60, x1: 1010, y: 330, R: 130, e: 42, xs: 520 }, V0 = 190, won = {}; let Q = 6, t = 2, guess = 0, run = 0, el = 0, raf = 0, last = 0, seen = {};
+  const q = { x0: 60, x1: 1010, y: 330, R: 130, e: 42, xs: 520 }, GAP = 80, won = {}; let prev = '', cur = '', Q = 6, t = 2, guess = 0, run = 0, el = 0, raf = 0, last = 0, seen = {};
   const row = i => q.y + q.R*[-0.55, 0.3, -0.12, 0.62, -0.34, 0.08][i % 6], MAXN = 12;
-  $('bstage').innerHTML = `<svg viewBox="20 40 1080 520" role="img" aria-label="導線的截面，藍點代表通過的電子">` + cylG('b', q) + secG('bs', q, false) + `<clipPath id="bcp"><path d="M${q.x0},${q.y - q.R} H${q.x1} V${q.y + q.R} H${q.x0} Z"/></clipPath><g clip-path="url(#bcp)">${walkers('be', MAXN, 17)}</g>` + stx(q.xs, q.y - q.R - 22, '截面', 40, C_FG, 'middle') +
+  $('bstage').innerHTML = `<svg viewBox="20 40 1080 520" role="img" aria-label="導線的截面，藍點代表通過的電子">` + cylG('b', q) + secG('bs', q, false) + `<clipPath id="bcp"><path d="M${q.x0},${q.y - q.R} H${q.x1} A${q.e},${q.R} 0 0 0 ${q.x1},${q.y + q.R} H${q.x0} A${q.e},${q.R} 0 0 1 ${q.x0},${q.y - q.R} Z"/></clipPath><g clip-path="url(#bcp)"><g opacity="0.4">${walkers('bp', 22, 13)}</g>${walkers('be', MAXN, 17)}</g>` + stx(q.xs, q.y - q.R - 22, '截面', 40, C_FG, 'middle') +
     pa(arrowPath(330, 518, 190, 518, 20), C_BLUE, 8) + stx(350, 532, '電子', 40, C_FG) + pa(arrowPath(720, 518, 860, 518, 20), C_RED, 8) + stx(700, 532, '電流', 40, C_FG, 'end') + `<text id="bn" x="60" y="112" font-size="46" fill="${C_FG}"></text>` + watchG('bw', 990, 120, 56) + `<text id="bs1" x="910" y="136" font-size="46" text-anchor="end" fill="${C_FG}"></text>` + sign(1084, 548) + '</svg>';
   const sv = $('bstage').firstChild;
-  // dot i crosses the section at time (i+1)*t/Q, all dots move at the same speed
-  function draw(){ let n = 0; for (let i = 0; i < MAXN; i++){ const e = $('be' + i), x = q.xs + V0*((i + 1)*t/Q - el); if (i < Q && x <= q.xs + 0.5) n++; e.style.opacity = i < Q ? 1 : 0; e.setAttribute('transform', `translate(${f1(x)},${f1(row(i))})`); } $('bn').textContent = `通過 ${n} 庫侖`; $('bs1').textContent = `${el.toFixed(1)} 秒`; setA(sv, { '#bw-h': { transform: `rotate(${f1(36*el)} 990 120)` } }); }
-  const fmtI = (a, b) => { const v = a/b; return Number.isInteger(v*100) ? `${v}` : '約 ' + v.toFixed(2); };
+  // dot i crosses the section at time (i+0.75)*t/Q, spacing is fixed, so speed is proportional to Q/t
+  function draw(){ let n = 0; for (let i = 0; i < MAXN; i++){ const e = $('be' + i), x = q.xs + GAP*(i + 0.75 - Q*el/t); if (i < Q && x <= q.xs + 0.5) n++; e.style.opacity = i < Q ? 1 : 0; e.setAttribute('transform', `translate(${f1(x)},${f1(row(i))})`); } for (let j = 0; j < 22; j++){ const i = j < 8 ? j - 8 : Q + j - 8, x = q.xs + GAP*(i + 0.75 - Q*el/t); $('bp' + j).setAttribute('transform', `translate(${f1(x)},${f1(row(i + 12))})`); } $('bn').textContent = `通過 ${n} 庫侖`; $('bs1').textContent = `${el.toFixed(1)} 秒`; setA(sv, { '#bw-h': { transform: `rotate(${f1(36*el)} 990 120)` } }); }
+  const fmtI = (a, b) => { const v = a/b, r = Math.round(v*1000)/1000; return Math.abs(v - r) < 1e-9 ? `${r}` : '約 ' + v.toFixed(2); };
   const sp = q => q.startsWith('約') ? q.replace('約', '大約') : ' ' + q;
-  function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; el = Math.min(t, el + dt); if (el >= t){ el = t; run = 0; seen[Q + '/' + t] = 1; if (Q/t === 3) won.a = true; if (Q === 10 && t > 3) won.b = true; if (Q/t < 1) won.c = true; } draw(); if (run) raf = requestAnimationFrame(frame); else { raf = 0; upd(); } }
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; el = Math.min(t, el + dt); if (el >= t){ el = t; run = 0; prev = cur; cur = `${Q} 庫侖，${t} 秒，${sp(fmtI(Q, t)).trim()} 安培`; seen[Q + '/' + t] = 1; if (Q/t === 3) won.a = true; if (Q === 10 && t > 3) won.b = true; if (Q/t < 1) won.c = true; } draw(); if (run) raf = requestAnimationFrame(frame); else { raf = 0; upd(); } }
   function upd(){ $('bq').value = Q; $('bt').value = t; $('bqV').textContent = `${Q} 庫侖`; $('btV').textContent = `${t} 秒`; $('bgo').textContent = run ? '進行中' : '開始'; $('bgo').disabled = !!run; press(['bg1', 'bg2', 'bg3'], guess ? 'bg' + guess : '');
-    $('bans').textContent = !guess ? '' : (guess === 3 ? '猜對了：' : '再想想：') + '還要知道時間。試試甲用 2 秒，乙用 5 秒，各是幾安培？';
+    $('bans').textContent = !guess ? '' : (guess === 3 ? '猜對了：' : '再想想：') + '還要知道時間。假設甲用 2 秒，乙用 5 秒：先把滑桿調成 6 庫侖、2 秒，按「開始」；再調成 10 庫侖、5 秒，按「開始」。比比看哪個電流大。';
     const i0 = Q/t; $('bstate').innerHTML = el >= t && !run ? `${Q} 庫侖 ÷ ${t} 秒<br>每一秒通過${sp(fmtI(Q, t))} 庫侖<br>電流${sp('是 ' + fmtI(Q, t)).trim().replace('是 約', '大約是')} 安培${i0 < 1 ? `（${Number.isInteger(i0*1000) ? i0*1000 : '約 ' + Math.round(i0*1000)} 毫安培）` : ''}` : `${t} 秒內通過 ${Q} 庫侖，<br>每一秒通過幾庫侖？`;
-    goals('bgoal', [[won.a, '做出 3 安培的電流'], [won.b, '通過 10 庫侖，電流卻比 3 安培小'], [won.c, '做出比 1 安培小的電流']], won.a && won.b && won.c ? '電量和時間要一起看，算出每一秒通過多少電量。' : ''); draw(); }
+    const old = el >= t && !run ? prev : cur; $('bprev').textContent = old ? '上一次：' + old : ''; goals('bgoal', [[won.a, '做出 3 安培的電流'], [won.b, '通過 10 庫侖，電流卻比 3 安培小'], [won.c, '做出比 1 安培小的電流']], won.a && won.b && won.c ? '電量和時間要一起看，算出每一秒通過多少電量。' : ''); draw(); }
   const chg = () => { run = 0; el = 0; upd(); };
   $('bq').oninput = e => { Q = +e.target.value; chg(); }; $('bt').oninput = e => { t = +e.target.value; chg(); };
   $('bgo').onclick = () => { el = 0; run = 1; upd(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }; [1, 2, 3].forEach(k => $('bg' + k).onclick = () => { guess = k; upd(); });
-  $('breset').onclick = () => { Q = 6; t = 2; guess = 0; chg(); }; upd();
+  $('breset').onclick = () => { prev = cur = ''; Q = 6; t = 2; guess = 0; chg(); }; upd();
 })();
 
 /* ===== 安培計 ===== */
@@ -527,8 +528,8 @@ const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttr
     $('clead').innerHTML = [['neg', C_FG], [p, C_RED]].map(([q, col]) => { const [x, y] = [MX + PX[q]*K, MY + 10 + PY*K]; return pa(`M${f1(x)},${f1(y)} C${f1(x)},${f1(y + 110)} ${f1(x + (q === 'neg' ? -30 : 30))},${f1(y + 130)} ${f1(x + (q === 'neg' ? -60 : 60))},${f1(y + 190)}`, col, 10); }).join('');
     ports.forEach(q => { $('c-r' + q).style.opacity = q === p ? 1 : 0.28; $('c-p' + q).style.opacity = q === p ? 1 : 0.5; }); press(['p50', 'p500', 'p5'], 'p' + p); press(['k0', 'k1', 'k2', 'k3'], 'k' + k); $('csw').textContent = shut ? '拉起開關（斷路）' : '按下開關（通路）'; $('ccn').textContent = `電路 ${k + 1}`;
     setA(sv, { '#cbl': shut ? { x2: -46, y2: 0 } : { x2: -36, y2: -40 } }); $('clit').style.opacity = shut ? (way === 2 ? 0.15 : 1) : 0; $('cA1').style.opacity = way === 1 ? 1 : 0; $('cA2').style.opacity = way === 2 ? 1 : 0; $('clead').style.opacity = way ? 1 : 0; press(['w1', 'w2'], way ? 'w' + way : ''); if (way === 2 && shut) won.par = true;
-    $('cstate').innerHTML = msg || (!way ? '安培計還沒有接上。<br>先選一種接法。' : way === 2 ? (shut ? '電流多了一條路，走安培計的電流很大，指針打到底，可能燒壞。<br>量到的也不是流過燈泡的電流。' : '安培計跨接在燈泡兩端（並聯）。<br>按下開關看看會怎樣。') : !shut ? `導線接在 ${NAME[p]}。<br>開關拉起，指針指在 0。` : over() ? '電流超過這個檔位，指針打到底，可能會損壞安培計。<br>快拉起開關，換大的檔位。' : p !== best() ? `指針只偏了${CIR[k]/MAXI[p]*50 < 1.5 ? '一點點，幾乎看不出來' : '一點點'}。<br>拉起開關，換小一點的檔位會讀得更準。` : `檔位合適。看最大是 ${p} 的那一排，每一小格是 ${{ 50: '1 毫安培', 500: '10 毫安培', 5: '0.1 安培' }[p]}。`);
-    $('cquiz').hidden = !ready; if (ready){ $('copt').innerHTML = ports.map(q => `<button id="o${q}" aria-pressed="${pick0 === q}">${fmt(q, d)}</button>`).join(''); ports.forEach(q => $('o' + q).onclick = () => { pick0 = q; if (q === p) won[k] = true; upd(); }); $('cans').textContent = pick0 === null ? '' : pick0 === p ? '答對了。' : `再看一次：這是最大是 ${pick0} 的那一排。導線接在 ${NAME[p]}。`; }
+    $('cstate').innerHTML = msg || (!way ? '安培計還沒有接上。<br>先選一種接法。' : way === 2 ? (shut ? '電流多了一條路，走安培計的電流很大，指針打到底，可能燒壞。<br>量到的也不是流過燈泡的電流。真的電路不可以這樣接。' : '安培計跨接在燈泡兩端（並聯）。<br>這是模擬，真的電路不可以這樣接。按下開關看看會怎樣。') : !shut ? `導線接在 ${NAME[p]}。<br>開關拉起，指針指在 0。` : over() ? '電流超過這個檔位，指針打到底，可能會損壞安培計。<br>快拉起開關，換大的檔位。' : p !== best() ? CIR[k]/MAXI[p]*50 < 1.5 ? '指針只偏了一點點，幾乎看不出來。<br>拉起開關，先換成 500 mA 檔再讀一次。' : `指針只偏了一點點。<br>先讀出大約多少電流，再拉起開關，換成比這個電流大、又最接近的檔位。` : `檔位合適。看最大是 ${p} 的那一排，每一小格是 ${{ 50: '1 毫安培', 500: '10 毫安培', 5: '0.1 安培' }[p]}。`);
+    $('cquiz').hidden = !ready; if (ready){ $('copt').innerHTML = ports.map(q => `<button id="o${q}" aria-pressed="${pick0 === q}">${fmt(q, d)}</button>`).join(''); ports.forEach(q => $('o' + q).onclick = () => { pick0 = q; if (q === p) won[k] = true; upd(); }); $('cans').textContent = pick0 === null ? '' : pick0 === p ? '答對了。' + ([0, 1, 2, 3].every(i => won[i]) ? '' : '換下一個電路試試看。') : `再看一次：你讀的是最大 ${pick0} 的那一排。導線接在 ${NAME[p]}，要讀最大 ${p} 的那一排。`; }
     goals('cgoal', [0, 1, 2, 3].map(i => [won[i], `量出電路 ${i + 1} 的電流`]), [0, 1, 2, 3].every(i => won[i]) ? '先接大檔位，再換合適的檔位，最後看對應的那一排。' : ''); msg = ''; wake(); }
   const port = q => { if (q === p) return; if (shut) msg = '開關還按著。先拉起開關，再換端子。'; else { p = q; pick0 = null; } upd(); }, sw = () => { shut = !shut; pick0 = null; upd(); };
   ports.forEach(q => { $('p' + q).onclick = () => port(q); tapable($('c-p' + q), '接到 ' + NAME[q], () => port(q)); }); const wire2 = q => { if (shut && way !== q) shut = false; way = q; pick0 = null; upd(); }; $('w1').onclick = () => wire2(1); $('w2').onclick = () => wire2(2); $('csw').onclick = sw; tapable($('cS'), '開關', sw);
