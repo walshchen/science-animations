@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>電流實驗室：電路與電流方向、電流的大小、安培計</title>
-<meta name="description" content="自己按開關，看通路和斷路；看電流和電子往哪裡移動；算每一秒通過多少電量；練習安培計的檔位和讀數。國中理化 電流 互動動畫。">
+<title>電流實驗室：電路與電流方向、電流的大小、安培計、串聯與並聯</title>
+<meta name="description" content="自己按開關，看通路和斷路；看電流和電子往哪裡移動；算每一秒通過多少電量；練習安培計的檔位和讀數；比較串聯和並聯的電流，取下燈泡看看會怎樣。國中理化 電流 互動動畫。">
 <style>
 :root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
 *{box-sizing:border-box}
@@ -42,6 +42,8 @@ label{display:block;font-weight:700}
 input[type=range]{width:100%;height:32px;accent-color:var(--fg)}
 footer{margin-top:24px;font-size:15px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
+.stage3{position:relative;touch-action:pan-y;cursor:grab}.stage3:active{cursor:grabbing}.stage3 canvas{display:block;width:100%}.stage3 svg{position:absolute;inset:0;height:100%}
+.stage3 text{paint-order:stroke;stroke:#151514;stroke-width:9px;stroke-linejoin:round}
 .tap{cursor:pointer}
 .tap:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
 </style>
@@ -49,8 +51,8 @@ footer{margin-top:24px;font-size:15px}
 <body>
 <main>
 <h1>電流實驗室</h1>
-<p class="lead">三個實驗：接通電路、比較電流的大小、用安培計測量。選一個，自己動手做。</p>
-<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-cir">電路與電流方向</button><button id="t-siz">電流的大小</button><button id="t-amp">安培計</button></div>
+<p class="lead">四個實驗：接通電路、比較電流的大小、用安培計測量、比較串聯和並聯。選一個，自己動手做。</p>
+<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-cir">電路與電流方向</button><button id="t-siz">電流的大小</button><button id="t-amp">安培計</button><button id="t-sp">串聯與並聯</button></div>
 
 <section id="lab-circuit">
 <p class="lead">先猜猜看：現在只接了一條導線，燈泡會亮嗎？再動手接接看。</p>
@@ -102,6 +104,26 @@ footer{margin-top:24px;font-size:15px}
     <section class="box" id="cquiz"><h2>電流是多少？</h2><div class="row" id="copt"></div><p id="cans" class="gl" aria-live="polite"></p></section>
     <section class="box"><h2>挑戰</h2><div id="cgoal" class="gl"></div></section>
     <section class="box"><h2>說明</h2><p>先接最大的檔位，按下開關，再換成合適的檔位，最後讀出電流。換檔位以前，先拉起開關。</p><p>三排數字共用同一組刻度線。導線接哪個檔位，就讀哪一排。有些安培計標 5000，就是 5000 mA ＝ 5 A。</p><p>安培計要和待測的燈泡接在同一圈（串聯）。不可以和燈泡並聯，也不可以單獨接在電池兩端；這裡只是模擬，不要真的這樣接。</p></section>
+  </div>
+</div>
+</section>
+
+<section id="lab-series" hidden>
+<p class="lead">兩個一樣的燈泡，有兩種接法。測量各處的電流，再取下一個燈泡，看看會怎樣。</p>
+<div class="row"><span>① 選接法</span><button id="ds">串聯</button><button id="dp">並聯</button></div>
+<div class="grid">
+  <div>
+    <div class="stage stage3" id="dstage"></div>
+    <div class="box" style="margin-top:12px"><label for="dyaw">轉動視角（也可以直接左右拖曳圖）</label><input id="dyaw" type="range" min="-30" max="30" step="1" value="-14"></div>
+    <div class="row"><span>② 測量電流</span><span id="dpts" class="row" style="margin:0"></span></div>
+    <div class="row"><span>③ 燈泡</span><button id="dq0"></button><button id="dq1"></button></div>
+    <div class="row"><span>顯示</span><button id="d-i">電流</button><button id="d-e">電子</button><button id="d-b">兩個都看</button></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p id="dask"></p><div class="row"><button id="dg1">會亮</button><button id="dg0">不會亮</button></div><p id="dans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>測到的電流</h2><div id="dstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="dgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>紅色箭頭：電流的方向，越粗代表電流越大。藍點：導線裡的自由電子，移動方向和電流相反。沒有電流的導線裡，自由電子還是會到處亂動，只是沒有一起往同一個方向移動。</p><p>白色圓圈是接安培計的位置。真的測量時，要先拆開那裡的電路，再把安培計接進去（串聯）。</p><p>兩種接法用同樣的電池和燈泡。電子的數目、速度和燈泡的亮度都不照比例。</p></section>
   </div>
 </div>
 </section>
@@ -457,6 +479,90 @@ function inHid(q, s1){ const L = polyLen(q.P); let k = 0; s1 %= L.reduce((a, b) 
 // magnified wire: 8 samples a second with linear tweens; shift(t) in px, t counted from t0
 function zoomRun(id, z, n, t0, t1, shift = () => 0){ const m = Math.ceil((t1 - t0)*8), h = (t1 - t0)/m, X = a => +a.transform.slice(10).split(',')[0]; let A = zoomSet(id, z, n, 0, shift(0)); for (let j = 1; j <= m; j++){ const B = zoomSet(id, z, n, j*h*0.8, shift(j*h)); for (const q in B) if (Math.abs(X(B[q]) - X(A[q])) > z.w/2) tl.set(q, { attr: B[q] }, t0 + (j - 1)*h); else tl.fromTo(q, { attr: A[q] }, { attr: B[q], duration: h, ease: 'none', immediateRender: false }, t0 + (j - 1)*h); A = B; } }
 
+/* v3-kit.js — small 3D renderer on a 2D canvas (inline after sp-kit.js). Real 3D coordinates, perspective camera, shading; no library.
+   World: x right, y up (table = 0), z toward the viewer. Same layout as the flat circuit: cell in front with + on the right, bulbs at the back, 甲 on the right. */
+const V3 = (() => {
+  const W = 1920, H = 900, F = 1500, L = (a => { const n = Math.hypot(...a); return a.map(v => v/n); })([-0.35, 0.85, 0.45]);
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], add = (a, b, k = 1) => [a[0]+b[0]*k, a[1]+b[1]*k, a[2]+b[2]*k], dt = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], nm = a => { const n = Math.hypot(...a) || 1; return a.map(v => v/n); };
+  const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i+2), 16)), css = (c0, a = 1) => `rgba(${c0.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(',')},${a})`, mix = (a, b, k) => a.map((v, i) => v + (b[i]-v)*k);
+  // camera = { t: target, yaw, pit (deg), d: distance, cy: screen y of the target }
+  const view = q => { const a = q.yaw*RAD, b = Math.min(89, q.pit)*RAD, eye = add(q.t, [Math.sin(a)*Math.cos(b), Math.sin(b), Math.cos(a)*Math.cos(b)], q.d), fw = nm(sub(q.t, eye)), rt = nm(cr(fw, [0, 1, 0])), up = cr(rt, fw), cy = q.cy ?? 500;
+    return { eye, z: v => dt(sub(v, eye), fw), p: v => { const w = sub(v, eye), z = Math.max(0.2, dt(w, fw)), s = F/z; return [W/2 + s*dt(w, rt), cy - s*dt(w, up), z, s]; } }; };
+  // glass profile: neck curve, then a sphere
+  const GL = [...Array.from({ length: 14 }, (_, i) => { const u = i/14, r1 = 0.74*Math.cos(0.52), h1 = 1.54 - 0.74*Math.sin(0.52), v = 1 - u; return [(1 + 2*u)*v*v*0.27 + u*u*(3 - 2*u)*r1 + u*u*(u - 1)*Math.tan(0.52)*(h1 - 0.5), 0.5 + (h1 - 0.5)*u]; }), ...Array.from({ length: 19 }, (_, i) => { const a = -0.52 + i*(Math.PI/2 + 0.52)/18; return [0.74*Math.cos(a), 1.54 + 0.74*Math.sin(a)]; })];
+  const ez = u => u < 0.5 ? 4*u*u*u : 1 - Math.pow(2 - 2*u, 3)/2;
+  // keys = [[time, camera], …]; eased between two keys
+  const camAt = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]){ const [t0, a] = keys[i-1], [t1, b] = keys[i], u = ez((t - t0)/(t1 - t0)), m = (x, y) => x + (y - x)*u; return { t: a.t.map((v, k) => m(v, b.t[k])), yaw: m(a.yaw, b.yaw), pit: m(a.pit, b.pit), d: m(a.d, b.d), cy: m(a.cy ?? 500, b.cy ?? 500) }; } return keys[keys.length-1][1]; };
+  // path with rounded corners; pts = [[x,y,z], …]; P.at(s) = point, P.S = length, P.pts = dense points, P.len(i) = length up to corner i
+  const path = (pts, r = 0.55) => { const out = [pts[0]], mark = [0]; let total = 0; const push = p => { total += Math.hypot(...sub(p, out[out.length-1])); out.push(p); };
+    for (let i = 1; i < pts.length; i++){ const a = pts[i-1], b = pts[i], n = pts[i+1]; if (!n){ const m = 10; for (let k = 1, q = out[out.length-1]; k <= m; k++) push(add(q, sub(b, q), k/m)); mark.push(total); break; }
+      const d1 = sub(b, a), d2 = sub(n, b), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2), c0 = dt(d1, d2)/(l1*l2); if (c0 > 0.999){ const q = out[out.length-1]; for (let k = 1; k <= 10; k++) push(add(q, sub(b, q), k/10)); mark.push(total); continue; }
+      const R = Math.min(b[3] ?? r, l1/2.2, l2/2.2), p1 = add(b, d1, -R/l1), p2 = add(b, d2, R/l2), q = out[out.length-1]; for (let k = 1; k <= 10; k++) push(add(q, sub(p1, q), k/10)); const m0 = total; for (let k = 1; k <= 16; k++){ const u = k/16; push([0, 1, 2].map(j => (1-u)*(1-u)*p1[j] + 2*u*(1-u)*b[j] + u*u*p2[j])); } mark.push((m0 + total)/2); }
+    const cum = [0]; for (let i = 1; i < out.length; i++) cum.push(cum[i-1] + Math.hypot(...sub(out[i], out[i-1])));
+    return { pts: out, S: total, mark, at: s => { let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const u = (s - cum[i-1])/((cum[i] - cum[i-1]) || 1); return add(out[i-1], sub(out[i], out[i-1]), Math.max(0, Math.min(1, u))); } }; };
+  function R(ctx, cam){ const V = view(cam), P = V.p, poly = (a, fill, stroke, w = 1) => { ctx.beginPath(); a.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill){ ctx.fillStyle = fill; ctx.fill(); } if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.stroke(); } };
+    const line = (a, col, w, dash) => { ctx.beginPath(); a.map(P).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); };
+    const shade = (col, n, p, rim = 0.35) => { const v = nm(sub(V.eye, p)), k = 0.42 + 0.68*Math.max(0, dt(n, L)), h = nm(add(L, v)), sp = Math.pow(Math.max(0, dt(n, h)), 40)*70, e = Math.pow(1 - Math.abs(dt(n, v)), 3)*rim*150; return col.map(c0 => c0*k + sp + e); };
+    // surface of revolution: prof = [[radius, height], …] along axis 'y' or 'x' from o
+    const lathe = (o, prof, axis, col, o2 = {}) => { const N = o2.N || 30, C = typeof col === 'string' ? hex(col) : col, q = [], pt = (r, h, a) => axis === 'y' ? [o[0] + r*Math.cos(a), o[1] + h, o[2] + r*Math.sin(a)] : [o[0] + h, o[1] + r*Math.cos(a), o[2] + r*Math.sin(a)];
+      for (let i = 0; i < prof.length - 1; i++){ const [r0, h0] = prof[i], [r1, h1] = prof[i+1], sl = Math.hypot(r1 - r0, h1 - h0) || 1, nr = (h1 - h0)/sl, nh = (r0 - r1)/sl; for (let k = 0; k < N; k++){ const a = k*2*Math.PI/N, b = (k+1)*2*Math.PI/N, m = (a+b)/2, n = axis === 'y' ? [nr*Math.cos(m), nh, nr*Math.sin(m)] : [nh, nr*Math.cos(m), nr*Math.sin(m)], c0 = pt((r0+r1)/2, (h0+h1)/2, m), f = dt(n, nm(sub(V.eye, c0))); if (!o2.glass && f <= 0) continue; q.push([P(c0)[2], [pt(r0, h0, a), pt(r0, h0, b), pt(r1, h1, b), pt(r1, h1, a)].map(P), n, c0, f]); } }
+      q.sort((a, b) => b[0] - a[0]).forEach(([, a, n, c0, f]) => { if (o2.glass){ const e = Math.pow(1 - Math.abs(f), 2.2), al = (o2.a0 || 0.04) + 0.42*e; poly(a, css(C, al)); } else { const s = css(shade(C, n, c0, o2.rim)); poly(a, s, s, 0.9); } }); };
+    const box = (o, w, h, d, col) => { const C = hex(col), x = [o[0]-w/2, o[0]+w/2], y = [o[1], o[1]+h], z = [o[2]-d/2, o[2]+d/2]; [[[0,1,0], [[0,1,0],[1,1,0],[1,1,1],[0,1,1]]], [[0,0,1], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]]], [[0,0,-1], [[0,0,0],[1,0,0],[1,1,0],[0,1,0]]], [[1,0,0], [[1,0,0],[1,0,1],[1,1,1],[1,1,0]]], [[-1,0,0], [[0,0,0],[0,0,1],[0,1,1],[0,1,0]]]].forEach(([n, f]) => { const p = f.map(([i, j, k]) => [x[i], y[j], z[k]]), m = add(add(p[0], sub(p[2], p[0]), 0.5), [0,0,0]); if (dt(n, sub(V.eye, m)) <= 0) return; poly(p.map(P), css(shade(C, n, m, 0)), C_FG, 2.2); }); };
+    const ring = (o, r, n) => { const u = nm(Math.abs(n[1]) > 0.9 ? cr(n, [1,0,0]) : cr(n, [0,1,0])), w = cr(n, u); return Array.from({ length: 40 }, (_, i) => { const a = i*Math.PI/20; return add(add(o, u, r*Math.cos(a)), w, r*Math.sin(a)); }); };
+    const strip = (pts, r, off = 0) => { const s = pts.map(P), A = [], B = []; s.forEach((p, i) => { const a = s[Math.max(0, i-1)], b = s[Math.min(s.length-1, i+1)], l = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1, nx = -(b[1]-a[1])/l, ny = (b[0]-a[0])/l, k = Math.max(-1, Math.min(1, ny*2.5)), w = r*p[3], c0 = -off*w*k; A.push([p[0] + nx*(w + c0), p[1] + ny*(w + c0)]); B.push([p[0] + nx*(-w + c0), p[1] + ny*(-w + c0)]); }); return [...A, ...B.reverse()]; };
+    const api = { P, line, dot: (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 8; ctx.stroke(); }, disc: (o, r, n, fill, stroke, w = 4) => poly(ring(o, r, n).map(P), fill, stroke, w),
+      // one plain colour, cut at the camera plane, no edge lines (they would cross the text)
+      table: (x = 10.6, z0 = -5.2, z1 = 4.6) => { const cut = a => { const o = [], N = 0.4; a.forEach((p, i) => { const q = a[(i+1) % a.length], u = V.z(p) - N, w = V.z(q) - N; if (u >= 0) o.push(p); if (u*w < 0) o.push(add(p, sub(q, p), u/(u - w))); }); return o.map(P); }; poly(cut([[-x,0,z0],[x,0,z0],[x,0,z1],[-x,0,z1]]), '#24211D'); poly(cut([[-x,0,z1],[x,0,z1],[x,-0.3,z1],[-x,-0.3,z1]]), '#1B1916'); },
+      shadow: (o, rx, rz, a = 0.4) => poly(Array.from({ length: 30 }, (_, i) => P([o[0] + 0.12*rx + rx*Math.cos(i*Math.PI/15), 0, o[2] + 0.18*rz + rz*Math.sin(i*Math.PI/15)])), `rgba(0,0,0,${a})`),
+      wireShadow: (p, r) => poly(strip(p.map(q => [q[0] + 0.1, 0, q[2] + 0.16]), r), 'rgba(0,0,0,0.42)'),
+      wire: (p, r, col = C_WIRE) => { const C = hex(col); poly(strip(p, r), css(mix(C, [0,0,0], 0.45)), css(mix(C, [0,0,0], 0.7)), 1.5); poly(strip(p, r*0.66, 0.28), css(mix(C, [0,0,0], 0.1))); poly(strip(p, r*0.2, 2), css(mix(C, [255,255,255], 0.7))); },
+      // joined wires / joined see-through wires (one outline around all of them)
+      wires: (L0, r, col = C_WIRE) => { const C = hex(col); L0.forEach(p => poly(strip(p, r), null, css(mix(C, [0,0,0], 0.7)), 2.5)); L0.forEach(p => poly(strip(p, r), css(mix(C, [0,0,0], 0.45)))); L0.forEach(p => poly(strip(p, r*0.66, 0.28), css(mix(C, [0,0,0], 0.1)))); L0.forEach(p => poly(strip(p, r*0.2, 2), css(mix(C, [255,255,255], 0.7)))); },
+      tubes: (L0, r, col = '#C9A070') => { L0.forEach(p => poly(strip(p, r), null, css(hex(col), 0.95), 6)); L0.forEach(p => poly(strip(p, r), css(mix(hex(col), [34,31,27], 0.74)))); },
+      // see-through wire: draw tubeB, then what is inside, then tubeF
+      tubeB: (p, r, col = '#C9A070') => poly(strip(p, r), css(hex(col), 0.26), css(hex(col), 0.95), 3), tubeF: (p, r) => poly(strip(p, r*0.13, 4.2), 'rgba(255,255,255,0.34)'),
+      ball: (o, r, sign = '−') => { const [x, y, , s] = P(o), q = r*s, G = ctx.createRadialGradient(x - 0.35*q, y - 0.4*q, 0.1*q, x, y, q); G.addColorStop(0, '#DDF1FF'); G.addColorStop(0.35, C_BLUE); G.addColorStop(1, '#1F6CA8'); ctx.beginPath(); ctx.arc(x, y, q, 0, 7); ctx.fillStyle = G; ctx.fill(); if (sign){ ctx.fillStyle = '#0B2233'; ctx.fillRect(x - 0.5*q, y - 0.12*q, q, 0.24*q); } },
+      cell: (x, z, k = 1) => { const r = 0.5*k, y = r + 0.02, h = 1.35*k; api.shadow([x, 0, z], h*1.08, 0.55*k, 0.5); const nub = () => lathe([x, y, z], [[r*0.3, h], [r*0.3, h + 0.16*k], [0, h + 0.16*k]], 'x', '#B9B4A6', { N: 20 }), back = V.eye[0] < x + h; if (back) nub(); lathe([x, y, z], [[0, -h], [r*0.92, -h], [r, -h + 0.06], [r, 0.52*h]], 'x', '#34312C', { N: 40, rim: 0.55 }); lathe([x, y, z], [[r, 0.52*h], [r, h - 0.06], [r*0.92, h], [r*0.3, h]], 'x', C_BRASS, { N: 40 }); if (!back) nub();
+        const m = (cx0, col, plus) => { const on = (u, a) => [x + cx0 + u, y + (r + 0.01)*Math.cos(a), z + (r + 0.01)*Math.sin(a)], a0 = 0.75, w = 0.17*k; line([on(-w, a0), on(w, a0)], col, 0.075*k*P([x, y, z])[3]); if (plus) line([on(0, a0 - w/r), on(0, a0), on(0, a0 + w/r)], col, 0.075*k*P([x, y, z])[3]); }; m(0.76*h, '#D8203F', true); m(-0.72*h, C_BLUE, false); },
+      // bulb in a holder; lift = height of the glass part above its place, on = 0..1
+      // the light around a lit bulb; call it before the electrons and pass noGlow to bulb, so that the light does not cover them
+      glow: (x, z, on = 1, lift = 0, k = 1, dx = 0) => { if (on <= 0) return; const c0 = P([x + dx, 2*k + lift, z]), Q = 2.1*k*c0[3], G = ctx.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], Q); G.addColorStop(0, `rgba(255,214,110,${0.62*on})`); G.addColorStop(0.35, `rgba(255,190,80,${0.26*on})`); G.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(c0[0], c0[1], Q, 0, 7); ctx.fill(); },
+      bulb: (x, z, on = 1, lift = 0, k = 1, dx = 0, noGlow = false) => { api.shadow([x, 0, z], 1.25*k, 0.8*k, 0.45); box([x, 0.02, z], 2.3*k, 0.26*k, 1.2*k, '#3A3732'); [-1, 1].forEach(q => { lathe([x + q*0.95*k, 0.28*k, z], [[0.13*k, 0], [0.13*k, 0.12*k], [0, 0.12*k]], 'y', C_BRASS, { N: 16 }); line([[x + q*0.9*k, 0.33*k, z], [x + q*0.36*k, 0.33*k, z]], C_BRASS, 0.06*k*P([x, 0.3, z])[3]); }); lathe([x, 0.28*k, z], [[0.4*k, 0], [0.4*k, 0.34*k], [0.29*k, 0.34*k], [0.29*k, 0.2*k], [0, 0.2*k]], 'y', '#4B4740', { N: 30, rim: 0.6 });
+        const y0 = 0.5*k + lift, X = x + dx, gl = GL.map(q => q.map(v => v*k)), O = [X, y0, z];
+        lathe(O, [[0, -0.02], [0.12, -0.02], [0.27, 0.1], [0.29, 0.16], [0.26, 0.2], [0.29, 0.26], [0.26, 0.3], [0.29, 0.36], [0.26, 0.4], [0.28, 0.5]].map(q => q.map(v => v*k)), 'y', C_BRASS, { N: 26 }); const c0 = P([X, y0 + 1.5*k, z]);
+        if (!noGlow) api.glow(x, z, on, lift, k, dx);
+        const fl = [[-0.12, 0.5], [-0.24, 1.42], [-0.16, 1.54], [-0.08, 1.4], [0, 1.54], [0.08, 1.4], [0.16, 1.54], [0.24, 1.42], [0.12, 0.5]].map(([a, b]) => [X + a*k, y0 + b*k, z]); line(fl, '#8E8B83', 0.035*k*c0[3]); if (on > 0) line(fl.slice(1, 8), `rgba(255,150,20,${on})`, 0.07*k*c0[3]);
+        lathe(O, gl, 'y', on > 0.5 ? '#FFE9A8' : '#E8F2F6', { glass: true, a0: on > 0.5 ? 0.13 : 0.035, N: 48 });
+        const hv = nm(add(nm(add(L, nm(sub(V.eye, [X, y0 + 1.54*k, z])))), nm(sub(V.eye, [X, y0 + 1.54*k, z])), 0.4)), [hx, hy, , hs] = P(add([X, y0 + 1.54*k, z], hv, 0.7*k)), hr = 0.2*k*hs; ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.6); ctx.scale(1, 0.62); const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, hr); hg.addColorStop(0, 'rgba(255,255,255,0.72)'); hg.addColorStop(0.5, 'rgba(255,255,255,0.34)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, hr, 0, 7); ctx.fill(); ctx.restore(); },
+      // arrow from a to b on the table; its width depends only on w (70 px per unit), never on the distance: same current, same width
+      arrow: (a, b, w, col = C_RED) => { const [x0, y0] = P([a[0], 0.02, a[2]]), [x1, y1] = P([b[0], 0.02, b[2]]), l = Math.hypot(x1 - x0, y1 - y0) || 1, d = [(x1 - x0)/l, (y1 - y0)/l], n = [-d[1], d[0]], q = 35*w, h = Math.min(2.6*q + 12, 0.62*l), e = q + 11, m = [x1 - d[0]*h, y1 - d[1]*h], pt = (o, k) => [o[0] + n[0]*k, o[1] + n[1]*k]; poly([pt([x0, y0], q), pt(m, q), pt(m, e), [x1, y1], pt(m, -e), pt(m, -q), pt([x0, y0], -q)], col); } };
+    return api; }
+  return { W, H, view, camAt, path, R, hex, css };
+})();
+// put a 3D canvas into a scene: canvas3(id) in the HTML, run3(id, keys, draw) after it; draw(api, t)
+const canvas3 = id => `<canvas id="${id}" class="svg" width="1920" height="900" style="width:1920px;height:900px"></canvas>`;
+function run3(id, a, b, keys, draw){ const cv = $(id), ctx = cv.getContext('2d'); let last = null; const o = { get t(){ return last ?? a; }, set t(v){ last = v; ctx.clearRect(0, 0, 1920, 900); draw(V3.R(ctx, V3.camAt(keys, v)), v); } }; tl.fromTo(o, { t: a }, { t: b, duration: b - a, ease: 'none', immediateRender: false }, a); }
+const lab3 = (cam, p, dx = 0, dy = 0) => { const q = V3.view(cam).p(p); return [Math.round(q[0] + dx), Math.round(q[1] + dy)]; };
+/* ----- the series circuit in 3D: electron direction (− end → left → 乙 → 甲 → right → + end) ----- */
+const S3 = { x: 7.6, zf: 2.7, zb: -2.5, qx: 3.4, y: 0.14 };
+const ser3 = (y = S3.y) => { const s = S3, P = V3.path([[-1.35, 0.5, s.zf], [-1.9, 0.45, s.zf], [-2.5, y, s.zf], [-s.x, y, s.zf], [-s.x, y, s.zb], [-s.qx - 1.15, y, s.zb], [-s.qx + 1.15, y, s.zb], [s.qx - 1.15, y, s.zb], [s.qx + 1.15, y, s.zb], [s.x, y, s.zb], [s.x, y, s.zf], [2.6, y, s.zf], [2, 0.45, s.zf], [1.55, 0.5, s.zf]], 1.2); P.hid = [[P.mark[5], P.mark[6]], [P.mark[7], P.mark[8]]]; return P; };
+const inR = (s, rs) => rs.some(([a, b]) => s > a && s < b);
+// moments when one of n equally spaced balls passes s = g between a and b (t0: ball 0 at s0)
+const pass3 = (n, S, v, s0, t0, a, b, g0) => { const r = []; for (let i = 0; i < n; i++) for (let t = t0 + (((g0 - s0 - i*S/n) % S + S) % S)/v; t < b; t += S/v) if (t >= a) r.push(t); return r.sort((p, q) => p - q); };
+const VIEW3 = '立體示意圖';
+// length along P where x is crossed, searched between corner a and corner b
+const sX = (P, x, a, b) => { let lo = P.mark[a], hi = P.mark[b]; const up = P.at(hi)[0] > P.at(lo)[0]; for (let i = 0; i < 40; i++){ const m = (lo + hi)/2; if ((P.at(m)[0] < x) === up) lo = m; else hi = m; } return (lo + hi)/2; };
+const CF = { t: [0, 0.5, 0.1], yaw: 0, pit: 38, d: 15.5, cy: 540 };                 // front view
+const wireTo = (P, s0, s1) => { const i0 = Math.max(0, s0), n = Math.max(2, Math.ceil((s1 - i0)/0.07)), a = []; for (let i = 0; i <= n; i++) a.push(P.at(i0 + (Math.max(i0, s1) - i0)*i/n)); return a; };
+const mark3 = (r, p, col = C_FG) => { const [x, y, , s] = r.P(p); r.dot(x, y, 0.3*s, col); };
+/* ----- the parallel circuit in 3D: 甲 at the back, 乙 in front, joints at x = +/-4.6; routes run in the electron direction ----- */
+const Q3 = { x: 8, zf: 3.4, zm: -1.6, zu: -3.9, zd: 0.7, j: 4.6, qx: -1.9, cx: 3.4, y: 0.14 };
+const par3D = (k, y = Q3.y) => { const s = Q3, z = s['z' + k], P = V3.path([[s.cx - 1.35, 0.5, s.zf], [s.cx - 1.9, 0.45, s.zf], [s.cx - 2.5, y, s.zf], [-s.x, y, s.zf], [-s.x, y, s.zm], [-s.j, y, s.zm, 0.3], [-s.j, y, z], [s.qx - 1.15, y, z], [s.qx + 1.15, y, z], [s.j, y, z], [s.j, y, s.zm, 0.3], [s.x, y, s.zm], [s.x, y, s.zf], [s.cx + 2.6, y, s.zf], [s.cx + 2, 0.45, s.zf], [s.cx + 1.55, 0.5, s.zf]], 1); P.hid = [[P.mark[7], P.mark[8]]]; P.j = [P.mark[5], P.mark[10]];
+  // time (in seconds x speed) along the route: the branch is walked at half speed
+  P.T = P.S + P.j[1] - P.j[0]; P.sOf = u => u < P.j[0] ? u : u < P.j[0] + 2*(P.j[1] - P.j[0]) ? P.j[0] + (u - P.j[0])/2 : u - (P.j[1] - P.j[0]); P.uOf = q => q < P.j[0] ? q : q < P.j[1] ? P.j[0] + 2*(q - P.j[0]) : q + P.j[1] - P.j[0]; return P; };
+// drawing paths of the wires: − side, + side, two branches (square ends meet under the joint)
+const parW3 = (y = Q3.y) => { const s = Q3, m = [V3.path([[s.cx - 1.35, 0.5, s.zf], [s.cx - 1.9, 0.45, s.zf], [s.cx - 2.5, y, s.zf], [-s.x, y, s.zf], [-s.x, y, s.zm], [-s.j, y, s.zm]], 1), V3.path([[s.j, y, s.zm], [s.x, y, s.zm], [s.x, y, s.zf], [s.cx + 2.6, y, s.zf], [s.cx + 2, 0.45, s.zf], [s.cx + 1.55, 0.5, s.zf]], 1)]; return [...m, ...['zu', 'zd'].map(k => V3.path([[-s.j, y, s.zm], [-s.j, y, s[k]], [s.j, y, s[k]], [s.j, y, s.zm]], 1))].map(p => p.pts); };
+
 const RED = matchMedia('(prefers-reduced-motion:reduce)').matches, cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const press = (ids0, on) => ids0.forEach(i => $(i).setAttribute('aria-pressed', i === on));
 const goals = (id, list, extra) => { $(id).innerHTML = list.map(([ok, s]) => `<div class="${ok ? 'win' : ''}">${ok ? '✓' : '○'} ${s}</div>`).join('') + (extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''); };
@@ -536,8 +642,58 @@ const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttr
   CIR.forEach((_, i) => $('k' + i).onclick = () => { k = i; p = '5'; shut = false; pick0 = null; upd(); }); upd(); draw();
 })();
 
+/* ===== 串聯與並聯（立體） ===== */
+(function(){
+  const CW = 1200, CH = 680, K = 0.65, OX = CW/2 - 960*K, OY = 48, FULL = { s: 140, p: 220 }, won = {}, R0 = 0.3;
+  let mode = 's', out = [false, false], seen = {}, guess = {}, tried = {}, show = 'b', yaw = -14, ph = 0, pu = 0, pd = 0.5, raf = 0, last = 0, dirty = true;
+  const PS = ser3(R0), PU = par3D('u', R0), PD = par3D('d', R0), PW = parW3(R0), NB = 13, LB = PU.j[1] - PU.j[0], DB = LB/NB, NS = 40, L1 = PU.j[0], L2 = PU.S - PU.j[1];
+  // names and places of the measuring points, in the direction of the current (right side first)
+  const PT = { s: [['甲燈泡右邊', [6.5, R0, S3.zb]], ['兩個燈泡中間', [0, R0, S3.zb]], ['乙燈泡左邊', [-6.5, R0, S3.zb]]], p: [['右邊（總電流）', [6.4, R0, Q3.zm]], ['甲分支', [0.9, R0, Q3.zu]], ['乙分支', [0.9, R0, Q3.zd]], ['左邊（總電流）', [-6.4, R0, Q3.zm]]] };
+  const QP = { s: [[S3.qx, S3.zb], [-S3.qx, S3.zb]], p: [[Q3.qx, Q3.zu], [Q3.qx, Q3.zd]] };
+  const amp = () => { if (mode === 's'){ const v = out[0] || out[1] ? 0 : FULL.s; return [v, v, v]; } const a = out[0] ? 0 : FULL.p, b = out[1] ? 0 : FULL.p; return [a + b, a, b, a + b]; };
+  const cam = () => mode === 's' ? { t: [0, 0.4, 0], yaw, pit: 38, d: 18.2, cy: 475 } : { t: [0, 0.4, -0.2], yaw, pit: 42, d: 20.4, cy: 485 };
+  const to = p => { const q = V3.view(cam()).p(p); return [OX + q[0]*K, OY + q[1]*K]; };
+  $('dstage').innerHTML = `<canvas id="dcv" width="${CW}" height="${CH}"></canvas><svg id="dsv" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="電池和兩個燈泡的立體電路"></svg>`;
+  const sv = $('dsv'), ctx = $('dcv').getContext('2d'), mk = () => { const e = document.createElement('canvas'); e.width = CW; e.height = CH; return e; }, back = mk(), front = mk();
+  const on3 = (cv, fn) => { const c0 = cv.getContext('2d'); c0.setTransform(1, 0, 0, 1, 0, 0); if (cv !== $('dcv')) c0.clearRect(0, 0, CW, CH); c0.setTransform(K, 0, 0, K, OX, OY); fn(V3.R(c0, cam())); };
+  // the parts that do not move are drawn once per change: table, wires (back) and bulbs, cell (front)
+  function layers(){ const I = amp(), El = show !== 'i', ar = show !== 'e', w = v => 0.42*v/440, lines = mode === 's' ? [PS.pts] : PW;
+    on3(back, r => { r.table(11.4, mode === 's' ? -5.2 : -6.2, mode === 's' ? 4.8 : 5.2); lines.forEach(p => r.wireShadow(p, El ? R0 : 0.13)); El ? r.tubes(lines, R0) : r.wires(lines, 0.13); if (mode === 'p' && !El) [-1, 1].forEach(q => r.disc([q*Q3.j, 0.44, Q3.zm], 0.2, [0, 1, 0], C_BRASS, '#241C0A', 2));
+      if (ar) (mode === 's' ? [[[6.9, 0, 1], [6.9, 0, -0.6], I[0]], [[0.7, 0, -1.55], [-0.7, 0, -1.55], I[0]], [[-6.9, 0, -0.6], [-6.9, 0, 1], I[0]]] : [[[7.1, 0, 2.1], [7.1, 0, 0.5], I[0]], [[4, 0, Q3.zu + 0.9], [2.6, 0, Q3.zu + 0.9], I[1]], [[4.2, 0, Q3.zd - 0.7], [2.9, 0, Q3.zd - 0.7], I[2]], [[-7.1, 0, 0.5], [-7.1, 0, 2.1], I[0]]]).forEach(([a, b, v]) => v && r.arrow(a, b, w(v))); });
+    on3(front, r => { QP[mode].forEach(([x, z], i) => r.bulb(x, z, amp()[mode === 's' ? 0 : i + 1] ? 1 : 0, out[i] ? 1.15 : 0, 1, out[i] ? 0.9 : 0)); r.cell(mode === 's' ? 0 : Q3.cx, mode === 's' ? S3.zf : Q3.zf); });
+    // labels and tap areas
+    sv.innerHTML = QP[mode].map(([x, z], i) => { const dx = out[i] ? 0.9 : 0, h = out[i] ? 1.15 : 0, [a, b] = to([x + dx, 1.9 + h, z]), n = i ? '乙' : '甲', lf = mode === 'p' || yaw <= 0; return `<g id="dt${i}"><circle cx="${f1(a)}" cy="${f1(b)}" r="62" fill="transparent"/>${stx(f1(a + (lf ? -56 : 56)), f1(b + 4), n, 44, C_FG, lf ? 'end' : 'start')}</g>`; }).join('') +
+      PT[mode].map(([n, p], i) => { const [x, y] = to(p); return `<g id="dm${i}"><circle cx="${f1(x)}" cy="${f1(y)}" r="34" fill="transparent"/>${ci(f1(x), f1(y), 21, C_FG, seen[mode + i] ? 6 : 4, 'none').replace('/>', seen[mode + i] ? '/>' : ' stroke-dasharray="8 7"/>')}${stx(f1(x), f1(y - 36), seen[mode + i] ? I[i] + ' mA' : '？', 40, C_FG, 'middle')}</g>`; }).join('') + sign(CW - 16, CH - 16);
+    QP[mode].forEach((_, i) => tapable($('dt' + i), (out[i] ? '裝回' : '取下') + (i ? '乙燈泡' : '甲燈泡'), () => take(i))); PT[mode].forEach(([n], i) => tapable($('dm' + i), '測量' + n, () => meas(i))); [...sv.querySelectorAll('[tabindex]')].forEach(e => e.setAttribute('tabindex', '-1')); dirty = false; }
+  const near = (a, b) => { const d = (b - a) % 1; return d > 0.5 ? d - 1 : d < -0.5 ? d + 1 : d; };
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.05); last = now; const I = amp(), v = RED ? 0 : 1.05; if (dirty) layers();
+    // phases are counted in electron spacings: main wire and each branch move in proportion to their current
+    ph += v*dt*I[0]/440*2; if (mode === 'p'){ const e = 1 - Math.exp(-3*dt), k = out[0] || out[1] ? 1 : 0.5; if (I[1]){ pu += v*dt; pu += e*near(pu, k*ph); } if (I[2]){ pd += v*dt; pd += e*near(pd, k*ph + (k < 1 ? 0.5 : 0)); } }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CW, CH); ctx.drawImage(back, 0, 0);
+    if (show !== 'i') on3($('dcv'), r => { const Q = [], fr = x => x - Math.floor(x), put = (P, s, live, i) => { if (inR(s, P.hid)) return; const p = P.at(s + (live || RED ? 0 : 0.07*Math.sin(now/300 + i*2.3))); Q.push([r.P(p)[2], p]); };
+      if (mode === 's') for (let i = 0; i < NS; i++) put(PS, (i + fr(ph))*PS.S/NS, I[0], i);
+      else { [[PU, pu, I[1]], [PD, pd, I[2]]].forEach(([P, q, a], k) => { for (let i = 0; i < NB; i++) put(P, L1 + (i + fr(q))*DB, a, i + 20*k); }); for (let i = 0; i*DB < L2; i++) { const s = (i + fr(ph))*DB; if (s < L2) put(PU, PU.j[1] + s, I[0], i); } for (let i = 1; i*DB < L1 + DB; i++) { const s = L1 - (i - fr(ph))*DB; if (s > 0) put(PU, s, I[0], i + 9); } }
+      Q.sort((a, b) => b[0] - a[0]).forEach(q => r.ball(q[1], 0.21)); });
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(front, 0, 0);
+    raf = !$('lab-series').hidden && show !== 'i' && !RED ? requestAnimationFrame(frame) : 0; }
+  const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function meas(i){ seen[mode + i] = !seen[mode + i]; upd(); }
+  function take(i){ out[i] = !out[i]; if (out[i] && !out[1 - i]) tried[mode] = true; upd(); }
+  function upd(){ const I = amp(), n = PT[mode].length, all = PT[mode].every((_, i) => seen[mode + i]), s = mode === 's', nOut = out[0] + out[1]; press(['ds', 'dp'], 'd' + mode); press(['d-i', 'd-e', 'd-b'], 'd-' + show); press(['dg1', 'dg0'], guess[mode] === undefined ? '' : 'dg' + guess[mode]); $('dyaw').value = yaw;
+    if (all && !nOut) won[mode + 'm'] = true; if (tried[mode]) won[mode + 't'] = true;
+    $('dpts').innerHTML = PT[mode].map(([q], i) => `<button id="db${i}" aria-pressed="${!!seen[mode + i]}">${q}</button>`).join(''); PT[mode].forEach((_, i) => $('db' + i).onclick = () => { meas(i); $('db' + i).focus(); });
+    [0, 1].forEach(i => $('dq' + i).textContent = (out[i] ? '裝回' : '取下') + (i ? '乙燈泡' : '甲燈泡')); $('dask').textContent = `${s ? '串聯' : '並聯'}時，取下一個燈泡，另一個還會亮嗎？`; const ok = guess[mode] === (s ? 0 : 1);
+    $('dans').textContent = guess[mode] === undefined ? '' : !tried[mode] ? '取下一個燈泡試試看。' : (!s && nOut === 2 ? '' : ok ? '猜對了：' : '再想想：') + (s ? '只有一條路，出現缺口就變成斷路，另一個也不亮。' : nOut === 2 ? '兩條分支都斷了，所以都不亮。先裝回一個再看。' : '另一個燈泡和電池還是接成完整的一圈，所以還會亮。');
+    const list = PT[mode].map(([q], i) => seen[mode + i] ? `${q}：${I[i]} mA` : '').filter(Boolean); $('dstate').innerHTML = !list.length ? '還沒有測量。<br>按「② 測量電流」的按鈕，或點圖上的圓圈。' : list.join('<br>') + (s ? all && !nOut ? '<br>三個地方都相同。' : nOut ? '<br>電路出現缺口，變成斷路，沒有電流。' : '' : all ? (nOut === 2 ? '<br>兩條分支都變成斷路，沒有電流。' : `<br>${I[0]} ＝ ${I[1]} ＋ ${I[2]}`) : '');
+    const g0 = [[won.sm, '串聯：測量三個地方的電流（兩個燈泡都接著）'], [won.st, '串聯：取下一個燈泡'], [won.pm, '並聯：測量四個地方的電流（兩個燈泡都接著）'], [won.pt, '並聯：取下一個燈泡']]; goals('dgoal', g0, g0.every(q => q[0]) ? '串聯：每個地方的電流都相同。<br>並聯：總電流＝各分支電流的總和。' : ''); dirty = true; wake(); }
+  const setM = m => { mode = m; out = [false, false]; upd(); }; $('ds').onclick = () => setM('s'); $('dp').onclick = () => setM('p'); [0, 1].forEach(i => { $('dq' + i).onclick = () => take(i); $('dg' + i).onclick = () => { guess[mode] = i; upd(); }; });
+  [['i', 'd-i'], ['e', 'd-e'], ['b', 'd-b']].forEach(([k, id]) => $(id).onclick = () => { show = k; upd(); }); const turn = v => { yaw = cl(Math.round(v), -30, 30); $('dyaw').value = yaw; dirty = true; wake(); }; $('dyaw').oninput = e => turn(+e.target.value);
+  let d0 = null; const stg = $('dstage'); stg.addEventListener('pointerdown', e => { d0 = [e.clientX, yaw, false]; }); addEventListener('pointermove', e => { if (d0 && (d0[2] || Math.abs(e.clientX - d0[0]) > 6)){ d0[2] = true; turn(d0[1] - (e.clientX - d0[0])*0.2); } }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { if (d0 && d0[2]) setTimeout(() => d0 = null, 0); else d0 = null; })); stg.addEventListener('click', e => { if (d0 && d0[2]) e.stopPropagation(); }, true);
+  $('t-sp').addEventListener('click', wake); addEventListener('hashchange', () => setTimeout(wake, 0)); setTimeout(wake, 0); upd();
+})();
+
 /* ===== tabs ===== */
-(function(){ const T = { circuit: 't-cir', size: 't-siz', ammeter: 't-amp' };
+(function(){ const T = { circuit: 't-cir', size: 't-siz', ammeter: 't-amp', series: 't-sp' };
   const go = (k, push) => { if (!T[k]) k = 'circuit'; for (const q in T){ $('lab-' + q).hidden = q !== k; $(T[q]).setAttribute('aria-pressed', q === k); } if (push) history.replaceState(null, '', '#' + k); };
   for (const q in T) $(T[q]).onclick = () => go(q, true);
   addEventListener('hashchange', () => go(location.hash.slice(1))); go(location.hash.slice(1)); })();
