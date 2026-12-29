@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>電流實驗室：電路與電流方向、電流的大小、安培計、串聯與並聯、電壓與伏特計</title>
-<meta name="description" content="自己按開關，看通路和斷路；看電流和電子往哪裡移動；算每一秒通過多少電量；練習安培計的檔位和讀數；比較串聯和並聯的電流，取下燈泡看看會怎樣；練習伏特計的接法、檔位和讀數。國中理化 電流 電壓 互動動畫。">
+<title>電流實驗室：電路與電流方向、電流的大小、安培計、串聯與並聯、電壓與伏特計、串並聯的電壓</title>
+<meta name="description" content="自己按開關，看通路和斷路；看電流和電子往哪裡移動；算每一秒通過多少電量；練習安培計的檔位和讀數；比較串聯和並聯的電流，取下燈泡看看會怎樣；練習伏特計的接法、檔位和讀數；改變燈泡或電池的個數和接法，看電壓和亮度怎麼變。國中理化 電流 電壓 互動動畫。">
 <style>
 :root{--bg:#121212;--panel:#1b1a18;--fg:#F2F0EA;--note:#C9C5BB;--line:#45433e;--acc:#FF7A1A;color-scheme:dark}
 *{box-sizing:border-box}
@@ -51,8 +51,8 @@ footer{margin-top:24px;font-size:15px}
 <body>
 <main>
 <h1>電流實驗室</h1>
-<p class="lead">五個實驗：接通電路、比較電流的大小、用安培計測量、比較串聯和並聯、用伏特計測量電壓。選一個，自己動手做。</p>
-<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-cir">電路與電流方向</button><button id="t-siz">電流的大小</button><button id="t-amp">安培計</button><button id="t-sp">串聯與並聯</button><button id="t-vol">電壓與伏特計</button></div>
+<p class="lead">六個實驗：接通電路、比較電流的大小、用安培計測量、比較串聯和並聯、用伏特計測量電壓、改變燈泡和電池的接法。選一個，自己動手做。</p>
+<div class="row tabs" role="group" aria-label="選擇實驗"><button id="t-cir">電路與電流方向</button><button id="t-siz">電流的大小</button><button id="t-amp">安培計</button><button id="t-sp">串聯與並聯</button><button id="t-vol">電壓與伏特計</button><button id="t-cv">串並聯的電壓</button></div>
 
 <section id="lab-circuit">
 <p class="lead">先猜猜看：現在只接了一條導線，燈泡會亮嗎？再動手接接看。</p>
@@ -144,6 +144,26 @@ footer{margin-top:24px;font-size:15px}
     <section class="box" id="equiz"><h2>燈泡兩端的電壓是多少？</h2><div class="row" id="eopt"></div><p id="eans" class="gl" aria-live="polite"></p></section>
     <section class="box"><h2>挑戰</h2><div id="egoal" class="gl"></div></section>
     <section class="box"><h2>說明</h2><p>先接最大的檔位，按下開關，再換成合適的檔位，最後讀出電壓。換檔位以前，先拉起開關。</p><p>三排數字共用同一組刻度線。導線接哪個檔位，就讀哪一排。從 0 到最大的數字，一共有 30 小格。</p><p>四個電路用的電源不同，不是都用一顆 1.5 V 的乾電池。電路圖上的電池符號只表示電源。</p><p>這裡只是模擬。真的伏特計只用在電池的電路，不可以拿去量家裡的插座。</p></section>
+  </div>
+</div>
+</section>
+
+<section id="lab-circuit-voltage" hidden>
+<p class="lead">多一個燈泡、多一顆電池，電壓和亮度會怎樣？改變個數和接法，用伏特計量量看。</p>
+<div class="row"><span>① 要改變什麼</span><button id="fmb">燈泡的個數</button><button id="fmc">電池的個數</button></div>
+<div class="row"><span>② 個數</span><button id="fn1">1</button><button id="fn2">2</button><button id="fn3">3</button></div>
+<div class="row"><span>③ 接法</span><button id="fs">串聯</button><button id="fp">並聯</button><span id="fcn">個數選 2 或 3，才能選接法</span></div>
+<div class="grid">
+  <div>
+    <div class="stage" id="fstage"></div>
+    <div class="row" id="fview"><span>④ 選一個</span><button id="fvm">量電壓（不接燈泡）</button><button id="fvl">接上燈泡看亮度</button></div>
+    <div class="row" id="fptr"><span id="fptl"></span><span id="fpts" class="row" style="margin:0"></span></div>
+  </div>
+  <div>
+    <section class="box"><h2>先猜再做</h2><p id="fask"></p><div class="row"><button id="fg0">變小</button><button id="fg1">不變</button><button id="fg2">變大</button></div><p id="fans" class="gl" aria-live="polite"></p></section>
+    <section class="box"><h2>現在的結果</h2><div id="fstate" class="st" aria-live="polite"></div></section>
+    <section class="box"><h2>挑戰</h2><div id="fgoal" class="gl"></div></section>
+    <section class="box"><h2>說明</h2><p>燈泡都一樣，電池也都一樣。電壓是理想化數據，亮度是示意，不照比例。這裡是理想情況；實際上，並聯越多個燈泡，會稍微變暗。</p><p>改變燈泡時，用兩顆電池串聯。沒有接燈泡時是 3 V；接著燈泡時，兩端的電壓會小一點，這裡用 2.4 V。用 3 V 檔測量，1 小格是 0.1 V。</p><p>改變電池時，先不接燈泡，每一顆是 1.5 V，用 15 V 檔測量，1 小格是 0.5 V。</p><p>這裡只是模擬。自己動手時，只用乾電池；一起使用的電池，種類和新舊都要相同；不可以只用導線，把同一顆電池的正極和負極直接接起來。</p></section>
   </div>
 </div>
 </section>
@@ -698,6 +718,106 @@ const C2V = { t: [-0.7, 0.5, -0.1], yaw: 5, pit: 35, d: 17.6, cy: 500 };
 const lab2 = (r, o = {}) => { r.table(12, -5.4, 5); [WA2, WB2].forEach(p => { r.wireShadow(p.pts, 0.12); r.wire(p.pts, 0.12); }); (o.hi || []).forEach(([P, a, b]) => { if (Math.abs(b - a) > 0.05) r.wire(wireTo(P, Math.min(a, b), Math.max(a, b)), 0.15, C_TEAL); }); r.bulb(L2.bx, L2.zb, o.on ?? 0); r.cell(L2.cx, L2.zf); sw3(r, L2.sx, L2.zf, o.a ?? SWO); if (o.meter ?? true) drawVM3(r, { ...VMO, div: o.div ?? 0, row: o.row }); const bk = o.blk ?? 1, rd = o.red ?? 1; if (bk > 0.01) drawLead(r, LDN, LEADN, bk); if (o.mix > 0 && o.mix < 1) drawLead(r, ldrMix(o.mix), LEADP); else if (rd > 0.01) drawLead(r, LDR[o.key ?? '30'], LEADP, rd); };
 const damp = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-5*u)*Math.cos(9*u)*(1 - u);
 
+/* vs-kit.js — 燈泡、電池串並聯的電壓 (inline after volt-kit.js). + of every cell on the RIGHT, 甲 on the right, red lead = +, grey lead = −. */
+const V_R = '#C23B45', V_K = '#8A867B';
+/* ----- bulb with a brightness: 0 dark … 1 = as bright as one bulb on one cell; 1.6 = two cells. k = scale, wire level y, terminals at x -/+ 105k ----- */
+const GLOWDEF = id => `<radialGradient id="${id}-rg"><stop offset="0" stop-color="#FFD66E" stop-opacity="0.75"/><stop offset="0.4" stop-color="#FFBE50" stop-opacity="0.3"/><stop offset="1" stop-color="#FFAA3C" stop-opacity="0"/></radialGradient>`;
+const lvO = v => v <= 0 ? [0, 0, 0.6] : [Math.min(1, 0.22 + 0.78*v), Math.min(1, 0.12 + 0.62*v), 0.5 + 0.5*v];
+const bulbV = (id, x, y, v = 1, k = 1) => { const [a, b, s] = lvO(v); return GLOWDEF(id) + at(x, y, `<g id="${id}-gw" style="opacity:${b}"><g transform="translate(0,-138) scale(${f1(s*10)/10})">${ci(0, 0, 190, 'none', 0, `url(#${id}-rg)`)}</g></g>` + bulbG(id, 0, 0, true).replace(`<g id="${id}-on">`, `<g id="${id}-on" style="opacity:${a}">`) + (v > 1.05 ? `<ellipse cx="0" cy="-142" rx="52" ry="56" fill="#FFFBEF" opacity="${f1(Math.min(0.9, (v - 1)*1.4))}"/>` + pa([-150, -120, -90, -60, -30, 0, 180].map(d => { const [c0, s0] = [Math.cos(d*Math.PI/180), Math.sin(d*Math.PI/180)]; return `M${f1(82*c0)},${f1(-142 + 86*s0)} L${f1(118*c0)},${f1(-142 + 122*s0)}`; }).join(' '), '#FFE3A0', 8) : ''), k); };
+const setV = (id, v, t, d = 0.4) => { const [a, b] = lvO(v); tl.to(`#${id}-on`, { opacity: a, duration: d }, t); tl.to(`#${id}-gw`, { opacity: b, duration: d }, t); };
+/* ----- small voltmeter that shows one range only ----- */
+const vMini = (id, x, y, div = 0, k = 0.36, key = '3') => { let s = voltG(id, div); ['3', '15', '30'].forEach(r => { s = s.replace(new RegExp(`<g id="${id}-r${r}">.*?</g>`), r === key ? `<g id="${id}-r${r}">` + [0, 10, 20, 30].map(d => { const [a, b] = vPt(VT.R + 38, d); return stx(f1(a), f1(b + 16), +(d*VROW[r][1]).toFixed(1), 50, C_INK, 'middle'); }).join('') + '</g>' : ''); });
+  s = s.replace(new RegExp(`<g id="${id}-u">.*?</g>`), `<g id="${id}-u">${stx(0, 70, 'V', 92, C_INK, 'middle')}</g>`);
+  ['neg', '3', '15', '30'].forEach(r => { const h = `<g id="${id}-p${r}">`, a = s.indexOf(h), b = s.indexOf('</text>', a) + 7; s = s.slice(0, a) + h + (r === 'neg' ? stx(VX.neg, PY - 42, '−', 84, C_FG, 'middle') : r === key ? stx(VX[r], PY - 46, r, 72, C_FG, 'middle') : '') + s.slice(b); });
+  s = s.replace(new RegExp(`(<g id="${id}-n" [^>]*>)<line[^>]*>`), `$1${ln(0, VT.py - 30, 0, VT.py - VT.R + 4, '#C22F2F', 8)}`); return at(x, y, s, k); };
+const vT = (x, y, k, key) => [x + VX[key]*k, y + PY*k];
+/* rounded polyline through points */
+const rPoly = (P, r = 16) => { let d = `M${f1(P[0][0])},${f1(P[0][1])}`; for (let i = 1; i < P.length - 1; i++){ const [a, b, c0] = [P[i-1], P[i], P[i+1]], u = (p, q) => { const l = Math.hypot(q[0]-p[0], q[1]-p[1]) || 1, m = Math.min(r, l/2); return [p[0] + (q[0]-p[0])*m/l, p[1] + (q[1]-p[1])*m/l]; }, p1 = u(b, a), p2 = u(b, c0); d += ` L${p1.map(f1).join(',')} Q${b.map(f1).join(',')} ${p2.map(f1).join(',')}`; } const e = P[P.length-1]; return d + ` L${f1(e[0])},${f1(e[1])}`; };
+const clipV = (x, y, col) => ci(x, y, 11, C_FG, 3, col);
+const leadV = (id, P, col, hidden = true) => g(id, pa(rPoly(P), col, 9) + clipV(...P[P.length-1], col), hidden);
+/* ----- flat loop: bulbs on the top wire, their meters inside the loop, cell on the bottom wire with its meter above it ----- */
+const FL = { l: 90, r: 1830, T: 400, B: 806, my: 560, k: 0.36 };
+const flWire = (id, bulbs, cell, o = {}) => { const q = { ...FL, ...o }, xs = [...bulbs].sort((a, b) => b - a); let d = `M${cell + 146},${q.B} H${q.r - 40} Q${q.r},${q.B} ${q.r},${q.B - 40} V${q.T + 40} Q${q.r},${q.T} ${q.r - 40},${q.T}`; xs.forEach(x => { d += ` H${x + 104} M${x - 104},${q.T}`; }); return wire(id, d + ` H${q.l + 40} Q${q.l},${q.T} ${q.l},${q.T + 40} V${q.B - 40} Q${q.l},${q.B} ${q.l + 40},${q.B} H${cell - 146}`); };
+// meter under a bulb at x (kind 't') or above a cell at x (kind 'b'); returns meter, red lead, grey lead with ids id-m, id-r, id-n
+const flMeter = (id, x, kind, div = 0, o = {}) => { const q = { ...FL, ...o }, k = q.k, y = q.my, [rx, ty] = vT(x, y, k, o.key || '3'), [nx] = vT(x, y, k, 'neg'), yl = y + 322*k + 26, e = kind === 't' ? q.T : q.B, h = o.h || (kind === 't' ? 150 : 176); return g(id + '-m', vMini(id, x, y, div, k, o.key || '3'), o.hid ?? true) + leadV(id + '-lr', [[rx, ty], [rx, yl], [x + h, yl], [x + h, e]], V_R, o.hid ?? true) + leadV(id + '-lk', [[nx, ty], [nx, yl], [x - h, yl], [x - h, e]], V_K, o.hid ?? true); };
+const mIds = id => ['m', 'lr', 'lk'].map(k => `#${id}-${k}`);
+/* ----- flat parallel circuit: 甲 on the upper branch, 乙 on the lower one, cell on the right ----- */
+const FP = { JL: 330, JR: 1250, r: 1810, T: [340, 590], B: 822, bx: 560, bk: 0.85, mx: 940, k: 0.3, cx: 1540, my: 560 };
+const fpWire = id => { const q = FP, h = 105*q.bk - 2; return wire(id, `M${q.cx + 146},${q.B} H${q.r - 40} Q${q.r},${q.B} ${q.r},${q.B - 40} V${q.T[0] + 40} Q${q.r},${q.T[0]} ${q.r - 40},${q.T[0]} H${q.bx + h} M${q.JR},${q.T[0]} V${q.T[1]} H${q.bx + h} M${q.bx - h},${q.T[0]} H${q.JL} V${q.B - 40} Q${q.JL},${q.B} ${q.JL + 40},${q.B} H${q.cx - 146} M${q.bx - h},${q.T[1]} H${q.JL}`) + ci(q.JR, q.T[0], 13, C_FG, 0, C_WIRE) + ci(q.JL, q.T[1], 13, C_FG, 0, C_WIRE); };
+const fpMeter = (id, i, div = 0, hid = true) => { const q = FP, k = q.k; if (i === 2) return flMeter(id, q.cx, 'b', div, { B: q.B, my: q.my, k: 0.36, hid }); const y = q.T[i] + 14 + 222*k, [rx, ty] = vT(q.mx, y, k, '3'), [nx] = vT(q.mx, y, k, 'neg'), yl = y + 344*k + 14, up = q.T[i] + 62, xl = q.mx - 344*k - 22; return g(id + '-m', vMini(id, q.mx, y, div, k), hid) + leadV(id + '-lr', [[rx, ty], [rx, yl], [q.mx + 134, yl], [q.mx + 134, q.T[i]]], V_R, hid) + leadV(id + '-lk', [[nx, ty], [xl, ty], [xl, up], [q.bx - 130, up], [q.bx - 130, q.T[i]]], V_K, hid); };
+/* ----- bar cut into parts: [[value text, part 0..1, colour], …] ----- */
+const barV = (id, x, y, w, h, parts, fs = 56) => { let u = x; return parts.map(([s0, p, col], i) => { const r = g(id + i, `<rect x="${f1(u)}" y="${y}" width="${f1(w*p)}" height="${h}" fill="${col}" fill-opacity="0.28" stroke="${C_FG}" stroke-width="4"/>` + stx(f1(u + w*p/2), y + h/2 + fs*0.36, s0, fs, C_FG, 'middle')); u += w*p; return r; }).join(''); };
+/* ----- V with a subscript, formula row like Irow ----- */
+const Vsub = (x, y, s0, fs, col = C_FG) => stx(x, y, 'V', fs, col) + stx(x + 0.66*fs, y + 0.14*fs, s0, f1(0.56*fs), col), Vw = (s0, fs) => 0.68*fs + (/[0-9]/.test(s0) ? 0.34 : 0.58)*fs;
+const Vrow = (x, y, a, fs, col = C_FG) => { const w = q => /[＝＋]/.test(q) ? 1.15*fs : Vw(q, fs), W0 = a.reduce((q, r) => q + w(r), 0); let u = x - W0/2; return a.map(q => { const r = /[＝＋]/.test(q) ? stx(u + w(q)/2, y, q, fs, col, 'middle') : Vsub(u, y, q, fs, col); u += w(q); return r; }).join(''); };
+/* ----- 3D series and parallel lamps with brightness ----- */
+const SW3 = ser3(), serC3 = (r, o = {}) => { r.table(10.8, -5.2, 4.8); r.wireShadow(SW3.pts, 0.12); r.wire(SW3.pts, 0.12); (o.hi || []).forEach(([a, b, col]) => { if (b - a > 0.05) r.wire(wireTo(SW3, a, b), 0.15, col || C_TEAL); }); r.bulb(-S3.qx, S3.zb, o.on ?? 0.35); r.bulb(S3.qx, S3.zb, o.on ?? 0.35); r.cell(0, S3.zf); };
+const ONE = one3(), oneC3 = (r, o = {}) => { r.table(10.8, -5.2, 4.8); r.wireShadow(ONE.pts, 0.12); r.wire(ONE.pts, 0.12); (o.hi || []).forEach(([a, b, col]) => { if (b - a > 0.05) r.wire(wireTo(ONE, a, b), 0.15, col || C_TEAL); }); r.bulb(0, N3.zb, o.on ?? 1); r.cell(0, N3.zf); };
+/* ----- 3D pair of cells. C2S: head to tail in a tray, touching at x = 0. C2P: side by side, + with +, − with − ----- */
+const CS = { h: 1.35, d: 1.43 };
+const trayS = (r, z, n = 2) => { const w = n*2*CS.d + 0.5; r.shadow([0, 0, z], w/2 + 0.1, 0.85, 0.5); r.box([0, 0.0, z], w, 0.16, 1.3, '#3A3732'); };
+const cellsS = (r, z) => { trayS(r, z); [-1, 1].forEach(q => r.cell(q*CS.d, z)); r.box([-2*CS.d - 0.14, 0.02, z], 0.12, 0.85, 0.8, C_BRASS); r.box([2*CS.d + 0.2, 0.02, z], 0.12, 0.85, 0.8, C_BRASS); };
+const VP = { zf: 3.1, zb: 1.2, x: 2.6, y: 0.5 };
+/* ----- remote control seen from the back, lid taken off: two cells side by side, opposite directions ----- */
+const longCell = (x, y, w, flip) => at(x, y, `<g transform="scale(${flip ? -1 : 1},1)">` + rc(-w/2 - 14, -13, 16, 26, 4, C_FG, 4, '#A8A396') + rc(-w/2, -40, w, 80, 10, C_FG, 5, C_PLATE) + pa(`M${-w/2 + 3},-30 Q${-w/2 + 3},-38 ${-w/2 + 10},-38 H${-w/2 + 0.3*w} V38 H${-w/2 + 10} Q${-w/2 + 3},38 ${-w/2 + 3},30 Z`, 'none', 0, C_BRASS) + ln(-w/2 + 0.3*w, -38, -w/2 + 0.3*w, 38, C_FG, 3) + '</g>' + plusM(flip ? w/2 - 34 : -w/2 + 34, 0, 16, 8) + ln(flip ? -w/2 + 18 : w/2 - 50, 0, flip ? -w/2 + 50 : w/2 - 18, 0, C_BLUE, 8));
+const springG = (x, y, dir) => pa(Array.from({ length: 7 }, (_, i) => `${i ? 'L' : 'M'}${f1(x + dir*i*8)},${f1(y + (i % 2 ? -1 : 1)*(20 - i*1.6))}`).join(' '), '#C9C5BB', 5);
+/* ----- bulb with a burnt filament ----- */
+const bulbX = (id, x, y, k = 1) => at(x, y, bulbG(id, 0, 0, false).replace(pa(FIL, C_NOTE, 4), pa('M-14,-70 L-26,-134 l8,-10 l5,8 M14,-70 L26,-134 l-4,6 l-6,-4', C_NOTE, 4) + `<ellipse cx="0" cy="-150" rx="34" ry="24" fill="#5A544A" fill-opacity="0.55"/>`), k);
+/* ----- small text helpers, the same as in film voltage-2 ----- */
+const M = (id, x, y, s0, fs = 60, col = C_FG) => st(id, x, y, s0, fs, col, 'middle'), R_ = (id, x, y, s0, fs = 60, col = C_FG) => st(id, x, y, s0, fs, col, 'end'), L_ = (id, y, s0, fs = 64, x = 900) => st(id, x, y, s0, fs);
+const dbl = (id, x1, y1, x2, y2, col = C_FG, w = 7, hidden = true) => { const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(20, Math.hypot(x2 - x1, y2 - y1)*0.34), q = (x, y, s0) => [-0.6, 0.6].map(e => `M${f1(x)},${f1(y)} l${f1(s0*h*Math.cos(a + e))},${f1(s0*h*Math.sin(a + e))}`).join(' '); return g(id, pa(`M${x1},${y1} L${x2},${y2} ${q(x1, y1, 1)} ${q(x2, y2, -1)}`, col, w), hidden); };
+const t3 = (id, cam, p, s0, fs = 56, col = C_FG, an = 'middle', hidden = true) => { const [x, y] = lab3(cam, p); return st(id, x, y, s0, fs, col, an, hidden); };
+const tag2 = (id, a) => a.map((q, i) => `<div class="tag${i ? ' h' : ''}" id="${id}${i}" style="left:60px;top:190px;font-size:40px;line-height:46px;color:#C9C5BB;border-color:#C9C5BB">${q}</div>`).join('');
+const swap = (off, on, t) => { off.forEach(q => hide(q, t, 0.25)); on.forEach(q => fade(q, t + 0.4)); };
+const kIds = (id, i, j) => Array.from({ length: j - i }, (_, q) => `#${id}-k${i + q}`);
+const scaleRun = (id, k, few) => { chain(nIds(id + '-B', 3), k.three, fade, 0.35); show(`#${id}-2`, k.big); const t = k.ten - 0.25; hide([`#${id}-1`, `#${id}-2`, `#${id}-B1`, `#${id}-B2`], t); fade([`#${id}-G`, `#${id}-L`], t + 0.2); chain(kIds(id + '-s', 0, 10), k.ten + 0.1, fade, 0.12); show(`#${id}-3`, k.small); };
+const scaleSvg = (id, ends, T) => vBands(id + '-B', VM, 0, 10, 3) + L_(id + '-1', 360, T[0], 68) + L_(id + '-2', 480, T[1], 68) + vLens(id + '-L', VM, 0) + g(id + '-G', seg(id + '-s', ends[0], ends[1]).replace('style="opacity:0"', '')) + L_(id + '-3', 700, T[2], 68);
+const segG = (id, a, b, u) => g(id + '-G', seg(id + '-x', a, b, u).replace('style="opacity:0"', ''));
+/* ----- three-step reason: boxes with arrows between them, first → next → result ----- */
+const relay = (id, x, y, a, w = 400, fs = 52) => a.map((s0, i) => g(id + i, (i ? pa(arrowPath(x + i*(w + 90) - 78, y, x + i*(w + 90) - 14, y, 20), C_NOTE, 7) : '') + rc(x + i*(w + 90), y - 52, w, 104, 14, C_FG, 4) + stx(x + i*(w + 90) + w/2, y + fs*0.36, s0, fs, C_FG, 'middle'))).join('');
+const refLamp = (id, x, y, k = 0.8, hidden = true, v = 1) => g(id, bulbV(id + 'b', x, y, v, k) + stx(x, y + 66*k + 26, '原來', 44, C_NOTE, 'middle'), hidden);
+/* ----- colours of the two halves of a circuit: the wire that belongs to + and the one that belongs to − ----- */
+const W_P = '#E4505E', W_N = '#7F9BB8';
+/* ----- small pictorial circuits with two bulbs, centre X, for the question and the answer ----- */
+const SM = { w: 360, t: 400, b: 700, k: 0.75 };
+const smSer = (p, X, v = 0) => { const q = SM, h = 105*q.k - 2, a = X - 165, b = X + 165; return wire(p + '-w', `M${X + 146},${q.b} H${X + q.w} V${q.t} H${b + h} M${b - h},${q.t} H${a + h} M${a - h},${q.t} H${X - q.w} V${q.b} H${X - 146}`, false) + bulbV(p + 'a', b, q.t + 9, v, q.k) + bulbV(p + 'b', a, q.t + 9, v, q.k) + cellG(X, q.b, true); };
+const smPar = (p, X, v = 0) => { const q = SM, h = 105*q.k - 2, y1 = 340, y2 = 540, r = X + 210, l = X - 210, m = 440; return wire(p + '-w', `M${X + 146},${q.b} H${X + q.w} V${m} H${r} M${r},${y1} V${y2} M${r},${y1} H${X + h} M${r},${y2} H${X + h} M${X - h},${y1} H${l} M${X - h},${y2} H${l} M${l},${y1} V${y2} M${l},${m} H${X - q.w} V${q.b} H${X - 146}`, false) + ci(r, m, 11, C_FG, 0, C_WIRE) + ci(l, m, 11, C_FG, 0, C_WIRE) + bulbV(p + 'a', X, y1 + 9, v, q.k) + bulbV(p + 'b', X, y2 + 9, v, q.k) + cellG(X, q.b, true); };
+/* ----- 3D parallel circuit of the bulbs with coloured halves; o = {on, hi: [[path, a, b, colour]]} ----- */
+const PU = par3D('u'), PD = par3D('d'), PW = parW3(), ZU = Q3.zu, ZD = Q3.zd;
+const joints = (r, y = 0.14, R = 0.2) => [-1, 1].forEach(q => r.disc([q*Q3.j, y + 0.12, Q3.zm], R, [0, 1, 0], C_BRASS, '#241C0A', 2));
+const parC3 = (r, o = {}) => { r.table(11.4, -6.2, 5.2); PW.forEach(p => r.wireShadow(p, 0.12)); r.wires(PW, 0.12); (o.hi || []).forEach(([P, a, b, col]) => { if (b - a > 0.05) r.wires([wireTo(P, a, b)], 0.15, col || C_TEAL); }); joints(r); r.bulb(Q3.qx, ZU, o.on ?? 1); r.bulb(Q3.qx, ZD, o.on ?? 1); r.cell(Q3.cx, Q3.zf); };
+const hiPaint = (r, P, hi) => (hi || []).forEach(([a, b, col]) => { if (b - a > 0.05) r.wire(wireTo(P, a, b), 0.15, col || C_TEAL); });
+/* ----- appliances (same drawings as energy-kit) ----- */
+const fanV = id => ln(0, 40, 0, 72, C_FG, 12) + pa('M-52,86 Q-48,70 0,70 Q48,70 52,86 Z', C_FG, 5, BODY) + ci(0, -24, 66, C_FG, 6, BG) + `<g transform="translate(0,-24)"><g id="${id}">${[0,120,240].map(a => `<path transform="rotate(${a})" d="M-4,-8 C-30,-26 -28,-56 2,-58 C26,-54 24,-28 6,-6 Z" fill="#8E8B83" stroke="${C_FG}" stroke-width="4"/>`).join('')}</g>${ci(0, 0, 12, C_FG, 4, BODY)}${ci(0, 0, 40, C_DIM, 2)}</g>`;
+const cookerV = () => pa('M-92,2 h-22 v26 h26 M92,2 h22 v26 h-26', C_FG, 6) + pa('M-92,-18 L-80,62 Q-78,76 -62,76 H62 Q78,76 80,62 L92,-18 Z', C_FG, 6, BODY) + pa('M-84,-34 Q-72,-68 0,-70 Q72,-68 84,-34 Z', C_FG, 6, BODY) + rc(-98, -35, 196, 18, 8, C_FG, 5, BODY) + rc(-17, -88, 34, 18, 7, C_FG, 5, BODY) + rc(-15, 24, 30, 34, 6, C_FG, 4, BG) + ln(-15, 41, 15, 41, C_FG, 4);
+const deskLamp = () => pa('M-60,86 Q-56,70 0,70 Q56,70 60,86 Z', C_FG, 5, BODY) + pa('M0,70 V-20', C_FG, 9) + pa('M-34,-78 H34 L66,-14 H-66 Z', C_FG, 5, '#FFF3CC') + ci(0, -10, 13, C_FG, 3, '#FFE9A8');
+/* ===== cells in series and in parallel ===== */
+/* flat circuit, bulb on top, kind '1' one cell, 's' two in series, 'p' two in parallel; + on the right. o.arrow etc. are drawn by the scene */
+/* n cells head to tail, centre X: one lead behind the bodies, so nothing is drawn over the + marks */
+const cellRowS = (X, y, n = 2) => ln(X - 125*n - 21, y, X + 125*n + 21, y, C_WIRE, 9) + Array.from({ length: n }, (_, i) => cellG(X + 250*(i - (n - 1)/2), y, true).replace(ln(-150, 0, -128, 0, C_WIRE, 9), '').replace(ln(120, 0, 150, 0, C_WIRE, 9), '')).join('');
+const cirB = (p, X, kind, v = 1, o = {}) => { const q = { w: 360, t: 400, b: 680, k: 0.8, j: 230, dy: 62, ...o }, h = 105*q.k - 2, e = kind === 's' ? 271 : 146, y1 = q.b - q.dy, y2 = q.b + q.dy, loop = a => `H${X + q.w} V${q.t} H${X + h} M${X - h},${q.t} H${X - q.w} V${q.b} H${X - a}`;
+  const d = kind === 'p' ? `M${X + 146},${y1} H${X + q.j} V${y2} H${X + 146} M${X + q.j},${q.b} ${loop(q.j)} M${X - 146},${y1} H${X - q.j} V${y2} H${X - 146}` : `M${X + e},${q.b} ${loop(e)}`;
+  const cs = kind === '1' ? cellG(X, q.b, true) : kind === 's' ? cellRowS(X, q.b) : cellG(X, y1, true) + cellG(X, y2, true) + ci(X + q.j, q.b, 11, C_FG, 0, C_WIRE) + ci(X - q.j, q.b, 11, C_FG, 0, C_WIRE);
+  return wire(p + '-w', d, false) + (o.nob ? '' : bulbV(p + 'q', X, q.t + 9, v, q.k)) + cs; };
+/* two cells only, with open ends, centre X, y: series / parallel (for the voltmeter pictures) */
+/* leads from the big voltmeter VM on the left to a cell group on the right: grey to the − end, red under the group to the + end */
+const bigLeads = (id, key, xl, xr, y, yr) => { const [rx, ty] = vT(VM.x, VM.y, VM.k, key), [nx] = vT(VM.x, VM.y, VM.k, 'neg'), R = [[rx, ty], [rx, 824], [848, 824], [848, yr], [xr, yr], [xr, y]]; return leadV(id + '-lk', [[nx, ty], [nx, 851], [878, 851], [878, y], [xl, y]], V_K) + g(id + '-lr', pa(rPoly(R), BG, 21) + pa(rPoly(R), V_R, 9) + clipV(xr, y, V_R)); };
+const pairS = (X, y, w = 380) => pa(`M${X + 271},${y} H${X + w} M${X - 271},${y} H${X - w}`, C_WIRE, 9) + cellRowS(X, y);
+const pairP = (X, y, w = 340, j = 230, dy = 58) => pa(`M${X + 146},${y - dy} H${X + j} V${y + dy} H${X + 146} M${X + j},${y} H${X + w} M${X - 146},${y - dy} H${X - j} V${y + dy} H${X - 146} M${X - j},${y} H${X - w}`, C_WIRE, 9) + cellG(X, y - dy, true) + cellG(X, y + dy, true) + ci(X + j, y, 11, C_FG, 0, C_WIRE) + ci(X - j, y, 11, C_FG, 0, C_WIRE);
+const okG = (id, x, y, k = 1, hidden = true) => g(id, at(x, y, pa('M-34,2 L-10,28 L38,-30', C_TEAL, 13), k), hidden), noG = (id, x, y, k = 1, hidden = true) => g(id, at(x, y, pa('M-30,-30 L30,30 M30,-30 L-30,30', C_RED, 13), k), hidden);
+/* 3D: two cells head to tail with open wires; first cell on the left. 3D: two cells side by side, + with +, − with − */
+const BS = { z: 1.4, y: 0.14 }, BSW = [-1, 1].map(q => V3.path([[q*2.94, 0.5, BS.z], [q*3.45, 0.45, BS.z], [q*4.0, BS.y, BS.z], [q*7.4, BS.y, BS.z]], 0.6).pts);
+const pairS3 = (r, o = {}) => { r.table(7.4, -2.6, 3.6); BSW.forEach(p => r.wireShadow(p, 0.12)); BSW.forEach((p, i) => r.wire(p, 0.12, (o.col || [])[i])); [-1, 1].forEach(q => r.cell(q*CS.d, BS.z)); };
+const BP = { zf: 2.2, zb: -0.2, zm: 1.0, j: 3.1, x: 7.4, y: 0.14 };
+const bpIn = q => ['zb', 'zf'].map(k => V3.path([[q*BP.x, BP.y, BP.zm], [q*BP.j, BP.y, BP.zm, 0.02], [q*BP.j, BP.y, BP[k]], [q*2.35, BP.y, BP[k]], [q*1.95, 0.45, BP[k]], [q*(q > 0 ? 1.52 : 1.36), 0.5, BP[k]]], 0.5));
+const BPP = { r: bpIn(1), l: bpIn(-1) };                  // each: [to the back cell, to the front cell], starting at the open end
+const jS = P => P.mark[1];                                // length from the open end to the joint
+// o.hi = [[path, a, b, colour], …]; b − a is the lit part measured from the open end
+const pairP3 = (r, o = {}) => { r.table(7.4, -2.6, 3.9); const A = [...BPP.r, ...BPP.l]; A.forEach(P => r.wireShadow(P.pts, 0.12)); r.wires(A.map(P => P.pts), 0.12); (o.hi || []).forEach(([P, a, b, col]) => { if (b - a > 0.05) r.wires([wireTo(P, a, b)], 0.15, col || C_TEAL); }); [-1, 1].forEach(q => r.disc([q*BP.j, 0.27, BP.zm], 0.2, [0, 1, 0], C_BRASS, '#241C0A', 2)); r.cell(0, BP.zb); r.cell(0, BP.zf); };
+/* remote control, seen from the back, lid taken off */
+const remoteG = (x, y, id) => { const w = 470, xl = -330, L = xl - 14, R = xl + w; return at(x, y, rc(-500, -190, 1120, 380, 90, C_FG, 6, '#2A2824') + rc(-410, -140, 670, 280, 22, C_FG, 5, '#171614') + [350, 410, 470].map(q => rc(q, -70, 26, 140, 13, C_DIM, 4)).join('') +
+  longCell(-80, -66, w, false) + longCell(-80, 66, w, true) + springG(159, -66, 1) + springG(-319, 66, -1) + pa('M212,-104 V-28', C_BRASS, 12) + pa('M212,28 V104 M212,66 H176', C_BRASS, 12) + g(id + '-pl', pa('M-372,-104 V104 M-372,-66 H-336', C_BRASS, 14), false) + g(id + '-ph', pa('M-372,-104 V104 M-372,-66 H-336', C_TEAL, 20))); };
+
 const RED = matchMedia('(prefers-reduced-motion:reduce)').matches, cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const press = (ids0, on) => ids0.forEach(i => $(i).setAttribute('aria-pressed', i === on));
 const goals = (id, list, extra) => { $(id).innerHTML = list.map(([ok, s]) => `<div class="${ok ? 'win' : ''}">${ok ? '✓' : '○'} ${s}</div>`).join('') + (extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''); };
@@ -857,8 +977,52 @@ const tapable = (el, label, fn) => { el.setAttribute('class', 'tap'); el.setAttr
   CIR.forEach((_, i) => $('ek' + i).onclick = () => re(() => { k = i; p = '30'; })); upd();
 })();
 
+/* ===== 串並聯的電壓 ===== */
+(function(){
+  const NM = ['甲', '乙', '丙'], OR = ['第一顆', '前兩顆', '前三顆'], won = {}, guess = {}, VB = 2.4, B = 650;
+  let mode = 'b', n = 1, con = 's', lamp = false, at0 = null, seen = {}, div = 0, v = 0, raf = 0, last = 0;
+  const ser = () => con === 's' || n === 1, cells = () => mode === 'c', key = () => cells() ? '15' : '3', unit = () => cells() ? 0.5 : 0.1, r1 = x => +x.toFixed(1);
+  // measuring places: [name, volts]
+  const pts = () => cells() ? ser() ? Array.from({ length: n }, (_, i) => [i === n - 1 ? n === 1 ? '這一顆電池' : `整組（${n} 顆）` : OR[i], 1.5*(i + 1)]) : [[`整組（${n} 顆）`, 1.5]] : [['電池組兩端', VB], ...NM.slice(0, n).map(q => [q + '燈泡', ser() ? VB/n : VB])];
+  $('fstage').innerHTML = '<svg viewBox="0 0 1200 760" role="img" aria-label="電路和伏特計"></svg>'; const sv = $('fstage').firstChild;
+  const val = (i, x, y, an = 'middle', fs = 50) => seen[i] ? stx(x, y, r1(pts()[i][1]).toFixed(1) + ' V', fs, C_FG, an) : '';
+  const packT = x => stx(x - 10, B + 80, '電池組（接著燈泡）', 34, C_NOTE, 'end') + val(0, x + 10, B + 84, 'start');
+  // same size, side by side: the bulb before and the bulb now
+  const cmp = (now, lab) => `<svg viewBox="0 0 620 280" style="display:block;overflow:visible;width:100%;max-width:340px;margin-top:8px" role="img" aria-label="亮度比較：左邊是原來，右邊是現在">` + bulbV('fr0', 165, 206, 1, 0.8) + stx(165, 268, '原來', 34, C_NOTE, 'middle') + (now < 0 ? bulbX('fr1', 455, 206, 0.8) : bulbV('fr1', 455, 206, now, 0.8)) + stx(455, 268, lab, 34, C_FG, 'middle') + '</svg>';
+  const pack = (x, y, k) => at(x, y, cellRowS(0, 0), k);
+  function bulbsS(){ const xs = [[600], [860, 340], [950, 600, 250]][n - 1], T = 292, k = 0.85, h = 105*k - 2; let d = `M${600 + 215},${B} H1140 V${T}`; xs.forEach(x => { d += ` H${x + h} M${x - h},${T}`; }); d += ` H60 V${B} H${600 - 215}`;
+    return pa(d, C_WIRE, 9) + xs.map((x, i) => bulbV('fb' + i, x, T + 9, 1/n**1.5, k) + (n > 1 ? stx(x + 74, T - 120, NM[i], 46) : '') + val(i + 1, x, T - 226)).join('') + pack(600, B, 0.8) + packT(600) +
+      (at0 === null ? '' : at0 ? flMeter('fv', xs[at0 - 1], 't', 0, { T, B, my: 440, k: 0.33, h: 128, hid: false }) : flMeter('fv', 600, 'b', 0, { T, B, my: 440, k: 0.33, h: 236, hid: false })); }
+  function bulbsP(){ const Y = n === 2 ? [250, 450] : [172, 324, 476], k = n === 2 ? 0.72 : 0.58, h = 105*k - 2, bx = 230, JL = 70, JR = 760, cx = 968, y0 = Y[0], mk = 0.33, my = y0 + (n === 2 ? 130 : 170);
+    let d = `M${cx + 172},${B} H1172 V${y0} H${JR} V${Y[n - 1]} M${cx - 172},${B} H${JL} V${y0}`; Y.forEach(y => { d += ` M${JR},${y} H${bx + h} M${bx - h},${y} H${JL}`; });
+    let m = ''; if (at0){ const y = Y[at0 - 1], [rx, ty] = vT(cx, my, mk, '3'), [nx] = vT(cx, my, mk, 'neg'), yl = my + 322*mk + 24, K = [[nx, ty], [nx, yl - 20], [788, yl - 20], [788, y + 36], [bx - 108, y + 36], [bx - 108, y]], R = [[rx, ty], [rx, yl], [812, yl], [812, y + 18], [bx + 122, y + 18], [bx + 122, y]]; m = pa(rPoly(K), '#151514', 19) + g('fv-m', vMini('fv', cx, my, 0, mk), false) + leadV('fv-lk', K, V_K, false) + pa(rPoly(R), '#1B1A18', 15) + leadV('fv-lr', R, V_R, false); }
+    return pa(d, C_WIRE, 9) + Y.slice(0, -1).map(y => ci(JR, y, 11, C_FG, 0, C_WIRE)).join('') + Y.slice(1).map(y => ci(JL, y, 11, C_FG, 0, C_WIRE)).join('') + Y.map((y, i) => bulbV('fb' + i, bx, y + 8, 1, k) + stx(bx - 66, y - 50, NM[i], 44, C_FG, 'end') + val(i + 1, 744, y - 16, 'end')).join('') + pack(cx, B, 0.62) + packT(826) + m + (at0 === 0 ? flMeter('fv', cx, 'b', 0, { B, my: 440, k: 0.33, h: 188, hid: false }) : ''); }
+  // n cells centred at 600, y: returns [svg, half width to the wires]
+  const cellRow = y => ser() ? [cellRowS(600, y, n), 125*n + 21] : [Array.from({ length: n }, (_, i) => y + 96*(i - (n - 1)/2)).map(q => pa(`M746,${q} H840 M454,${q} H360`, C_WIRE, 9) + cellG(600, q, true)).join('') + pa(`M840,${y - 48*(n - 1)} V${y + 48*(n - 1)} M360,${y - 48*(n - 1)} V${y + 48*(n - 1)}`, C_WIRE, 9) + ci(840, y, 11, C_FG, 0, C_WIRE) + ci(360, y, 11, C_FG, 0, C_WIRE), 240];
+  function cellsM(){ const y = 590, [c0, w] = cellRow(y), wx = w + 90, k = 0.5, X = 600, Y = 200, L = 600 - w - 14, all = at0 === null ? 0 : !ser() || at0 === n - 1, E = !ser() ? 600 + w + 34 : all ? 600 + w + 14 : 600 - 125*n + 250*(at0 + 1), LL = ser() ? L : 600 - w - 34;
+    const [rx, ty] = vT(X, Y, k, '15'), [nx] = vT(X, Y, k, 'neg'), yl = ty + 38; return pa(`M${600 + w},${y} H${600 + wx} M${600 - w},${y} H${600 - wx}`, C_WIRE, 9) + c0 + vMini('fv', X, Y, 0, k, '15') + (at0 === null ? '' : leadV('fv-lk', [[nx, ty], [nx, yl], [LL, yl], [LL, y]], V_K, false) + leadV('fv-lr', Math.abs(E - rx) < 24 ? [[rx, ty], [rx, yl], [E, y]] : [[rx, ty], [rx, yl], [E, yl], [E, y]], V_R, false)) + (at0 !== null ? stx(840, 210, r1(pts()[at0][1]).toFixed(1) + ' V', 76) : ''); }
+  function cellsL(){ const y = 600, [c0, w] = cellRow(y), T = 300, burn = ser() && n === 3, x = 600, l = 130, r = 910, ww = Math.max(w, 0), lv = burn ? 0 : ser() && n === 2 ? 1.6 : 1; return pa(`M${600 + ww},${y} H${Math.max(r, 600 + ww)} V${T} H${x + 104} M${x - 104},${T} H${Math.min(l, 600 - ww)} V${y} H${600 - ww}`, C_WIRE, 9) + c0 + (burn ? bulbX('fbx', x, T + 11, 1) : bulbV('fb0', x, T + 11, lv, 1)) + stx(x, T + 104, burn ? '電壓太大，燈絲燒斷' : n === 1 ? '原來的亮度' : ser() ? '更亮' : '和原來一樣亮', 50, C_FG, 'middle'); }
+  const target = () => at0 === null || cells() && lamp ? 0 : pts()[at0][1]/unit(), has = () => !!sv.querySelector('#fv-n');
+  function frame(now){ const dt = cl((now - last)/1000, 0, 0.03); last = now; if (!has()){ raf = 0; return; } const T0 = target(); v += (90*(T0 - div) - 13*v)*dt; div += v*dt; const more = Math.abs(T0 - div) > 0.02 || Math.abs(v) > 0.05; if (!more || RED){ div = T0; v = 0; } setA(sv, vSet('fv', div)); raf = more && !RED ? requestAnimationFrame(frame) : 0; }
+  const wake = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const Q = { bs: ['燈泡從一個變成兩個<b>串聯</b>，每個燈泡兩端的電壓會怎樣？', 0, '電池組的電壓分給各個燈泡，所以每個燈泡得到的變小，也變暗。'], bp: ['燈泡從一個變成兩個<b>並聯</b>，每個燈泡兩端的電壓會怎樣？', 1, '每個燈泡都直接接在電池組的兩端，所以電壓不變，也一樣亮。'], cs: ['電池從一顆變成兩顆<b>串聯</b>，整組的總電壓會怎樣？', 2, '兩條導線之間，經過的電池變多，電壓加起來，所以變大。'], cp: ['電池從一顆變成兩顆<b>並聯</b>，整組的總電壓會怎樣？', 1, '不管走哪一條路，都只經過一顆電池，所以電壓不變。'] };
+  function upd(){ const q = mode + con, S0 = con === 's' ? '串聯' : '並聯', P = pts(), S = ser(), light = cells() && lamp; press(['fmb', 'fmc'], 'fm' + mode); press(['fn1', 'fn2', 'fn3'], 'fn' + n); press(['fs', 'fp'], n === 1 ? '' : 'f' + con); $('fs').disabled = $('fp').disabled = n === 1; press(['fvm', 'fvl'], light ? 'fvl' : 'fvm'); $('fcn').hidden = n !== 1; $('fview').hidden = !cells(); $('fptr').hidden = light; $('fptl').textContent = cells() ? '⑤ 伏特計量哪裡' : '④ 伏特計量哪裡';
+    sv.innerHTML = (cells() ? light ? cellsL() : cellsM() : S ? bulbsS() : bulbsP()) + sign(1184, 746);
+    $('fpts').innerHTML = P.map(([s0], i) => `<button id="fb-${i}" aria-pressed="${at0 === i}">${s0}</button>`).join(''); P.forEach((_, i) => $('fb-' + i).onclick = () => { at0 = i; seen[i] = true; div = 0; v = 0; upd(); $('fb-' + i).focus(); });
+    const all = P.every((_, i) => seen[i]), whole = seen[P.length - 1], f = x => r1(x).toFixed(1); if (n > 1){ if (!cells() && all) won[q] = true; if (cells() && whole) won[q] = true; } if (light && n > 1) won['l' + con] = true;
+    const list = P.map(([s0, x], i) => seen[i] ? `${s0}：${f(x)} V` : '').filter(Boolean); let ex = '';
+    if (!cells() && n > 1 && all) ex = S ? `${f(VB)} ＝ ${P.slice(1).map(p => f(p[1])).join(' ＋ ')}<br>每個燈泡都比原來暗。` : `${P.map(p => f(p[1])).join(' ＝ ')}<br>電池組和每個燈泡，電壓都相等。<br>每個燈泡都和原來一樣亮。`; if (cells() && n > 1 && whole) ex = S ? `${Array(n).fill('1.5').join(' ＋ ')} ＝ ${f(1.5*n)}` : '和一顆電池一樣，沒有加起來。';
+    const was = n > 1 && !light ? `<span style="color:var(--note, #A8A396)">${cells() ? '原來（1 顆電池）：1.5 V' : '原來（1 個燈泡）：燈泡 2.4 V'}</span><br>` : '', pic = n === 1 || cells() && !light ? '' : light ? cmp(S ? n === 3 ? -1 : 1.6 : 1, '現在') : cmp(S ? 1/n**1.5 : 1, '現在的每一個');
+    $('fstate').innerHTML = was + (light ? n === 1 ? '這是一顆電池時的亮度。<br>再加電池比比看。' : S ? n === 3 ? '這個燈泡標示 3 V，三顆電池串聯的電壓超過它可以承受的電壓。<br>改回兩顆試試看。' : '燈泡得到的電壓變大，電流變大，所以更亮。' : '燈泡得到的電壓不變，所以一樣亮。<br>每顆電池只要供應一部分的電流，可以用得比較久。' : list.length ? list.join('<br>') + (ex ? '<br>' + ex : '') : '還沒有測量。<br>選一個地方，把伏特計接上去。') + pic;
+    const A = Q[q]; $('fask').innerHTML = A[0]; const gs = guess[q]; press(['fg0', 'fg1', 'fg2'], gs === undefined ? '' : 'fg' + gs); $('fans').textContent = gs === undefined ? '' : !won[q] ? n === 1 ? `個數選 2，接法選「${S0}」，再量量看。` : light ? '按「量電壓（不接燈泡）」，再量「整組」。' : cells() ? '量「整組」，就會看到答案。' : `還要量：${P.filter((_, i) => !seen[i]).map(p => p[0]).join('、')}。` : (gs === A[1] ? '猜對了：' : '再想想：') + A[2];
+    const g0 = [[won.bs, '兩個以上的燈泡串聯：量電池組和每個燈泡'], [won.bp, '兩個以上的燈泡並聯：量電池組和每個燈泡'], [won.cs, '兩顆以上的電池串聯：量整組的電壓'], [won.cp, '兩顆以上的電池並聯：量整組的電壓'], [won.ls && won.lp, '電池串聯、並聯，各接上燈泡看亮度']]; goals('fgoal', g0, g0.every(x => x[0]) ? '燈泡串聯：各燈泡的電壓加起來＝總電壓。燈泡並聯：每個燈泡的電壓＝總電壓。<br>電池串聯：電壓加起來。相同的電池並聯：總電壓和一顆電池一樣。' : ''); wake(); }
+  const re = fn => { fn(); at0 = null; seen = {}; div = 0; v = 0; upd(); };
+  $('fmb').onclick = () => re(() => { mode = 'b'; n = 1; lamp = false; }); $('fmc').onclick = () => re(() => { mode = 'c'; n = 1; lamp = false; }); [1, 2, 3].forEach(i => $('fn' + i).onclick = () => re(() => n = i)); $('fs').onclick = () => re(() => con = 's'); $('fp').onclick = () => re(() => con = 'p'); $('fvm').onclick = () => re(() => lamp = false); $('fvl').onclick = () => re(() => lamp = true); [0, 1, 2].forEach(i => $('fg' + i).onclick = () => { guess[mode + con] = i; upd(); });
+  upd();
+})();
+
 /* ===== tabs ===== */
-(function(){ const T = { circuit: 't-cir', size: 't-siz', ammeter: 't-amp', series: 't-sp', voltmeter: 't-vol' };
+(function(){ const T = { circuit: 't-cir', size: 't-siz', ammeter: 't-amp', series: 't-sp', voltmeter: 't-vol', 'circuit-voltage': 't-cv' };
   const go = (k, push) => { if (!T[k]) k = 'circuit'; for (const q in T){ $('lab-' + q).hidden = q !== k; $(T[q]).setAttribute('aria-pressed', q === k); } if (push) history.replaceState(null, '', '#' + k); };
   for (const q in T) $(T[q]).onclick = () => go(q, true);
   addEventListener('hashchange', () => go(location.hash.slice(1))); go(location.hash.slice(1)); })();
